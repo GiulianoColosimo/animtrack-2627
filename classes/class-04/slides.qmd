@@ -561,7 +561,14 @@ BCPA, `segclust2d`, penalised contrasts.
 
 Assigns **every step** to a state, and states can recur.
 
-HMM, EMbC, state-space models.
+HMM, EMbC, state-space models[^acronyms].
+
+[^acronyms]: **BCPA**: behavioural change-point analysis (Gurarie et al.
+    2009). **HMM**: hidden Markov model; unobserved ("hidden") behavioural
+    states switch from step to step as a Markov chain (Session 8). **EMbC**:
+    expectation-maximisation binary clustering (Garriga et al. 2016); it splits
+    steps into low/high speed × low/high turning, giving four behavioural
+    classes.
 :::
 :::
 

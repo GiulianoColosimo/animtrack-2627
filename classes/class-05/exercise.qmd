@@ -26,7 +26,7 @@ library(dplyr)
 library(ggplot2)
 ```
 
-## Task 1 — A correlated random walk, from scratch
+## Task 1: A correlated random walk, from scratch
 
 Three ingredients: step lengths (gamma), turning angles (von Mises), and a
 running sum. Write it before you look at the solution.
@@ -65,7 +65,7 @@ simulate_crw(5)
 ```
 
 Two traps worth knowing. `circular::rvonmises()` returns a `circular` object
-that misbehaves in ordinary arithmetic — convert it with `as.numeric()`. And
+that misbehaves in ordinary arithmetic; convert it with `as.numeric()`. And
 its values lie in $[0, 2\pi)$, so wrap them to $(-\pi, \pi]$ before treating
 them as turns left and right.
 
@@ -73,7 +73,7 @@ The finished version of this function, and the others in this practical,
 lives in `R/simulators.R`. Sessions 6 and 7 `source()` that file.
 :::
 
-## Task 2 — Persistence makes straightness
+## Task 2: Persistence makes straightness
 
 ```{r}
 #| fig-width: 9
@@ -117,7 +117,7 @@ ends up wandering. Straightness is a property of the walk **and** of the
 number of steps you measure it over.
 :::
 
-## Task 3 — Mean squared displacement
+## Task 3: Mean squared displacement
 
 ```{r}
 msd <- function(d, lags) {
@@ -165,7 +165,7 @@ msd_tab |>
 The uncorrelated walk (κ = 0) has slope 1 at every lag: diffusive throughout.
 Persistent walks start **ballistic** (slope approaching 2: they keep going
 straight) and relax towards **diffusive** (slope 1) once they have forgotten
-their heading. The more persistent the walk, the later the crossover — at
+their heading. The more persistent the walk, the later the crossover, at
 κ = 10 it has not quite finished even after 256 steps.
 
 On a real track, the lag at which the slope drops from ~2 to ~1 estimates how
@@ -173,7 +173,7 @@ long the animal holds its direction. A slope that drops towards **0** means
 something a random walk cannot do: the animal stops getting further away.
 :::
 
-## Task 4 — Bias: homing and central places
+## Task 4: Bias, homing and central places
 
 ```{r}
 source("R/simulators.R")   # simulate_bcrw() and friends
@@ -240,11 +240,11 @@ wanders, with a slight pull towards home. The boundary emerges.
 
 This is our **ground-truth animal**. Because we wrote the rule, we can
 simulate it for as long as we like and know its true utilisation
-distribution — so in Session 6 we can check which home-range estimator
+distribution, so in Session 6 we can check which home-range estimator
 recovers it.
 :::
 
-## Task 5 — Is it a Lévy walk?
+## Task 5: Is it a Lévy walk?
 
 Fit two models to step lengths above a threshold `xmin`, by maximum
 likelihood: a (shifted) exponential and a power law (Pareto). Both have one
@@ -289,23 +289,23 @@ bind_rows(
 )
 ```
 
-The method gets the first two right. But the **mixture of two exponentials** —
-two ordinary random walks, no power law anywhere — is "identified" as a power
+The method gets the first two right. But the **mixture of two exponentials**,
+two ordinary random walks, no power law anywhere, is "identified" as a power
 law, decisively. That is Benhamou's (2007) point: a heavy-tailed step-length
 distribution is what you get whenever an animal switches between short-step
 and long-step behaviours.
 
 A power-law fit describes the **shape** of the distribution. It cannot tell
 you the **process**. To claim a Lévy strategy you must first rule out that the
-long steps belong to a separate behavioural state — which is what the hidden
+long steps belong to a separate behavioural state, which is what the hidden
 Markov models of Session 8 are for.
 :::
 
-## Task 6 — Is a buffalo range-resident? A simulation test
+## Task 6: Is a buffalo range-resident? A simulation test
 
 Null hypothesis: the buffalo moves like a correlated random walk with its
 **own** step-length and turning-angle distributions, and no memory of place.
-Statistic: the **radius of gyration** of its longest continuous burst — the
+Statistic: the **radius of gyration** of its longest continuous burst, the
 root-mean-square distance of its positions from their centre.
 
 ```{r}
@@ -424,19 +424,19 @@ Why must the null CRW use the animal's **own** fitted step and turn
 distributions?
 
 - [ ] To make the simulation faster
-- [x] So that the null differs from the animal only in the mechanism being tested
 - [ ] Because `simulate_crw()` requires them
 - [ ] It does not matter which distributions you use
+- [x] So that the null differs from the animal only in the mechanism being tested
 
 ::: {.quiz-feedback}
 If the null used shorter steps than the animal, the animal would look "less
 confined" simply because it moves further per hour. A null must match the
-animal in everything **except** the mechanism under test — here, memory of
-place — or rejecting it tells you nothing.
+animal in everything **except** the mechanism under test, memory of
+place, or rejecting it tells you nothing.
 :::
 :::
 
 ## Before Session 6
 
-- Fleming et al. (2015), *Ecology* 96:1182 — autocorrelated KDE.
+- Fleming et al. (2015), *Ecology* 96:1182 (autocorrelated KDE).
 - Make sure `library(ctmm)` and `library(adehabitatHR)` both load.

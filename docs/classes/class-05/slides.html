@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.8.21">
 
   <meta name="author" content="Giuliano Colosimo">
-  <meta name="dcterms.date" content="2026-11-12">
+  <meta name="dcterms.date" content="2026-11-19">
   <title>Animal Tracking – Movement models and simulation</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,7 +30,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-3ac394b1d208f7e66508159e07493236.css">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-786e4ece1a4ab410cf413721042419d1.css">
   <link rel="stylesheet" href="../../assets/quiz.css">
   <link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -149,14 +149,14 @@ Giuliano Colosimo
     </div>
 </div>
 
-  <p class="date">2026-11-12</p>
+  <p class="date">2026-11-19</p>
 </section>
 <section id="today" class="slide level2">
 <h2>Today</h2>
 <div class="paradigm">
 <p><span class="pbox">Internal state</span> <span class="pbox on">Motion capacity</span> <span class="pbox on">Navigation capacity</span> <span class="pbox">External factors</span> <span class="pbox path on">Movement path</span></p>
 </div>
-<p>Random walks are the simplest possible answers to <em>how</em> an animal moves and <em>where</em> it is heading. Their value is not realism — it is that they tell you what to expect <strong>if nothing else were going on</strong>.</p>
+<p>Random walks are the simplest possible answers to <em>how</em> an animal moves and <em>where</em> it is heading. Their value is not realism, it is that they tell you what to expect <strong>if nothing else were going on</strong>.</p>
 </section>
 <section id="where-we-are-going" class="slide level2">
 <h2>Where we are going</h2>
@@ -166,7 +166,7 @@ Giuliano Colosimo
 <li>The uncorrelated random walk and mean squared displacement</li>
 <li>Correlated random walks: persistence, and the scales of movement</li>
 <li>Biased random walks: advection versus diffusion</li>
-<li>Lévy walks — and an honest account of the controversy</li>
+<li>Lévy walks, and an honest account of the controversy</li>
 <li>Using simulations as hypothesis tests</li>
 </ol>
 </div>
@@ -185,7 +185,7 @@ Giuliano Colosimo
 <h2>You cannot rewind an animal</h2>
 <ul>
 <li>A tracking study observes <strong>one realisation</strong> of a random process</li>
-<li>To ask “is this unusual?” you need the distribution of what <em>could</em> have happened — and nature will not rerun the experiment</li>
+<li>To ask “is this unusual?” you need the distribution of what <em>could</em> have happened, and nature will not rerun the experiment</li>
 <li>A movement model is a recipe that <strong>generates</strong> tracks. Run it a thousand times and you have that distribution</li>
 <li>Compare the real track with the simulated ones: where does it fall?</li>
 </ul>
@@ -195,10 +195,18 @@ Giuliano Colosimo
 </section>
 <section id="four-canonical-walks" class="slide level2">
 <h2>Four canonical walks</h2>
-
-<img data-src="slides_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1248"><p><span class="credit">Figure produced with own R code · simulated data</span></p>
-<p>Same number of steps. Red triangle: start. Cross: the goal of the biased walk.</p>
-</section></section>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center" width="1248"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<p>Same number of steps. Red triangle: start. Cross: the goal of the biased walk<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn1"><p><span class="math inline">\(\kappa\)</span> (kappa): how concentrated the turning angles are; 0 means every direction is equally likely, 4 means mostly small turns. <span class="math inline">\(\mu\)</span> (mu): exponent of a power-law step-length distribution, whose density falls off as <span class="math inline">\(l^{-\mu}\)</span> for step length <span class="math inline">\(l\)</span> (here 2.1). <span class="math inline">\(\approx\)</span>: “approximately equal to”; <span class="math inline">\(\mu \approx 2\)</span> gives many short steps and rare, very long ones.</p></li></ol></aside></section></section>
 <section>
 <section id="the-uncorrelated-random-walk" class="title-slide slide level1 center" data-background-color="#14525a">
 <h1>2 · The uncorrelated random walk</h1>
@@ -209,20 +217,28 @@ Giuliano Colosimo
 <ul>
 <li>Each step has a random length and a <strong>uniformly random</strong> direction, independent of the previous one</li>
 <li>The animal has no memory and no goal</li>
-<li>After <span class="math inline">\(n\)</span> steps the expected squared distance from the start — the <strong>mean squared displacement</strong> — is <span class="math display">\[\text{MSD}(n) = n\,\mathrm{E}[l^2]\]</span></li>
-<li>MSD grows <strong>linearly</strong> with time: <span class="math inline">\(\text{MSD} = 4Dt\)</span> in two dimensions, with <span class="math inline">\(D\)</span> the diffusion coefficient</li>
+<li>After <span class="math inline">\(n\)</span> steps the expected squared distance from the start, the <strong>mean squared displacement</strong>, is <span class="math display">\[\text{MSD}(n) = n\,\mathrm{E}[l^2]\]</span></li>
+<li>MSD grows <strong>linearly</strong> with time: <span class="math inline">\(\text{MSD} = 4Dt\)</span> in two dimensions, with <span class="math inline">\(D\)</span> the diffusion coefficient<sup>1</sup></li>
 </ul>
 <div class="keyidea">
 <p>Linear MSD means the typical distance from the start grows only as <span class="math inline">\(\sqrt{t}\)</span>. A random walker four times as long gets only twice as far.</p>
 </div>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn2"><p><span class="math inline">\(n\)</span>: number of steps. MSD: mean squared displacement, the average squared straight-line distance from the start; MSD<span class="math inline">\((n)\)</span>: its value after <span class="math inline">\(n\)</span> steps. <span class="math inline">\(l\)</span>: step length; <span class="math inline">\(\mathrm{E}[l^2]\)</span>: the mean of the squared step lengths (square each step, then average). <span class="math inline">\(t\)</span>: time. <span class="math inline">\(D\)</span>: diffusion coefficient, a measure of how fast walkers spread (m² per unit time); in two dimensions MSD grows by <span class="math inline">\(4D\)</span> per unit time, <span class="math inline">\(2D\)</span> for each coordinate. <span class="math inline">\(\Delta t\)</span> (delta t): time between steps, so <span class="math inline">\(t = n\,\Delta t\)</span> and <span class="math inline">\(D = \mathrm{E}[l^2] / (4\,\Delta t)\)</span>. <span class="math inline">\(\sqrt{t}\)</span>: the square root of <span class="math inline">\(t\)</span>.</p></li></ol></aside></section>
 <section id="diffusion-seen-from-above" class="slide level2">
 <h2>Diffusion, seen from above</h2>
-
-<img data-src="slides_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data</span></p>
 <p>Circles: the root of the expected MSD. Ten times more steps, only <span class="math inline">\(\sqrt{10}
-\approx 3.2\)</span> times further.</p>
-</section></section>
+\approx 3.2\)</span> times further<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn3"><p>MSD: mean squared displacement from the start, in km² because it is a squared distance, not an area. <span class="math inline">\(n\)</span>: number of steps (x-axis). <span class="math inline">\(\mathrm{E}[l^2]\)</span>: mean of the squared step lengths <span class="math inline">\(l\)</span>. Red line: <span class="math inline">\(n\,\mathrm{E}[l^2]\)</span>, the expected MSD. Circles: radius <span class="math inline">\(\sqrt{n\,\mathrm{E}[l^2]}\)</span>, which grows as <span class="math inline">\(\sqrt{n}\)</span>, the square root of <span class="math inline">\(n\)</span>. <span class="math inline">\(\approx\)</span>: “approximately equal to”.</p></li></ol></aside></section></section>
 <section>
 <section id="correlated-random-walks" class="title-slide slide level1 center" data-background-color="#14525a">
 <h1>3 · Correlated random walks</h1>
@@ -230,7 +246,7 @@ Giuliano Colosimo
 </section>
 <section id="persistence" class="slide level2">
 <h2>Persistence</h2>
-<p>A <strong>correlated random walk</strong> (CRW) draws each new heading close to the last:</p>
+<p>A <strong>correlated random walk</strong> (CRW) draws each new heading close to the last<sup>1</sup>:</p>
 <p><span class="math display">\[\phi_t = \phi_{t-1} + \theta_t, \qquad \theta_t \sim \text{von Mises}(0, \kappa)\]</span></p>
 <ul>
 <li><span class="math inline">\(\kappa = 0\)</span>: turning angles uniform — the uncorrelated walk</li>
@@ -238,27 +254,43 @@ Giuliano Colosimo
 <li>Step lengths from a gamma, Weibull or log-normal distribution</li>
 <li>Two parameters for steps, one for turns: the same ingredients as the step selection functions of Session 7 and the hidden Markov models of Session 8</li>
 </ul>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn4"><p><span class="math inline">\(\phi_t\)</span> (phi): the heading, or direction of travel, at step <span class="math inline">\(t\)</span>; <span class="math inline">\(\phi_{t-1}\)</span>: the heading one step earlier. <span class="math inline">\(\theta_t\)</span> (theta): the turning angle between them. <span class="math inline">\(\sim\)</span>: “is drawn from”. von Mises<span class="math inline">\((0, \kappa)\)</span>: a circular version of the normal distribution, with mean 0 (no preference for left or right) and concentration <span class="math inline">\(\kappa\)</span> (kappa): 0 makes every turn equally likely, larger values keep turns close to 0.</p></li></ol></aside></section>
 <section id="the-two-ingredients" class="slide level2">
 <h2>The two ingredients</h2>
-
-<img data-src="slides_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · theoretical distributions</span></p>
-<p>Every random walk in this session, and every SSF and HMM later, is built from one distribution of each kind.</p>
-</section>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · theoretical distributions</span></p>
+<p>Every random walk in this session, and every SSF and HMM later, is built from one distribution of each kind<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn5"><p>shape: the gamma’s shape parameter. A gamma’s mean is shape × scale, so scale = 500 m / shape keeps the mean at 500 m. Shape 1 is an exponential, the most variable (most very short and most very long steps); larger shapes bunch steps around the mean. <span class="math inline">\(\kappa\)</span> (kappa): concentration of the von Mises turning angles; <span class="math inline">\(\kappa = 0\)</span> is flat (every angle equally likely), larger <span class="math inline">\(\kappa\)</span> a sharper peak at 0°, going straight on. Density: how common each value is; the higher the curve, the more common.</p></li></ol></aside></section>
 <section id="the-scales-of-movement" class="slide level2">
 <h2>The scales of movement</h2>
-
-<img data-src="slides_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1056"><p><span class="credit">Figure produced with own R code · simulated data</span></p>
-<p>Short lags: persistence makes a CRW <strong>ballistic</strong> (MSD ∝ t²). Long lags: it forgets its direction and becomes <strong>diffusive</strong> (MSD ∝ t). The crossover is the scale of the animal’s directional memory.</p>
-</section>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center" width="1056"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<p>Short lags: persistence makes a CRW <strong>ballistic</strong> (MSD ∝ t²). Long lags: it forgets its direction and becomes <strong>diffusive</strong> (MSD ∝ t). The crossover is the scale of the animal’s directional memory<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn6"><p>MSD: mean squared displacement between positions a given lag apart. Lag (<span class="math inline">\(t\)</span> in the text): the time between them, here in steps. <span class="math inline">\(\propto\)</span>: “proportional to”. On log–log axes MSD <span class="math inline">\(\propto t^k\)</span> is a straight line of slope <span class="math inline">\(k\)</span>, because <span class="math inline">\(\log t^k = k \log t\)</span>: slope 2 for straight-line travel, 1 for diffusion. Dashed and dotted lines: those slopes, shifted down so as not to hide the data. <span class="math inline">\(\kappa\)</span> (kappa): concentration of the turning angles; the higher <span class="math inline">\(\kappa\)</span>, the longer the persistence.</p></li></ol></aside></section>
 <section id="quiz" class="slide level2">
 <h2>Quiz</h2>
 <div class="quiz">
-<p>You plot MSD against lag on log–log axes for a real track. The slope is ~1.8 at lags up to 3 hours, then ~1.0 up to 10 days, then <strong>flattens to ~0</strong>. What does each regime suggest?</p>
+<p>You plot MSD against lag on log–log axes for a real track. The slope is about 1.8 at lags up to 3 hours, then about 1.0 up to 10 days, then <strong>flattens to about 0</strong>. What does each regime suggest?</p>
 <ul class="task-list">
 <li><label><input type="checkbox">Nothing — MSD is always linear for real animals</label></li>
-<li><label><input type="checkbox" checked="">Directed movement at short scales, random-walk-like at intermediate scales, and confinement to a home range at long scales</label></li>
 <li><label><input type="checkbox">GPS error at short scales, directed movement at long scales</label></li>
+<li><label><input type="checkbox" checked="">Directed movement at short scales, random-walk-like at intermediate scales, and confinement to a home range at long scales</label></li>
 <li><label><input type="checkbox">The track needs resampling</label></li>
 </ul>
 <div class="quiz-feedback">
@@ -278,19 +310,27 @@ Giuliano Colosimo
 <ul>
 <li><strong>Biased random walk (BRW)</strong>: each heading drawn around the bearing to the goal, with no memory of the last heading</li>
 <li><strong>Biased correlated random walk (BCRW)</strong>: a compromise between the previous heading (persistence) and the bearing to the goal (bias)</li>
-<li>Two processes act at once: <strong>advection</strong> (drift towards the goal, distance ∝ <span class="math inline">\(t\)</span>) and <strong>diffusion</strong> (random spread, distance ∝ <span class="math inline">\(\sqrt{t}\)</span>)</li>
+<li>Two processes act at once: <strong>advection</strong> (drift towards the goal, distance ∝ <span class="math inline">\(t\)</span>) and <strong>diffusion</strong> (random spread, distance ∝ <span class="math inline">\(\sqrt{t}\)</span>)<sup>1</sup></li>
 <li>Over long enough times, advection always wins</li>
 </ul>
 <div class="keyidea">
 <p>Weak bias is invisible over a few steps and decisive over many. That is why orientation mechanisms are so hard to detect in short tracks and so obvious in migrations.</p>
 </div>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn7"><p><span class="math inline">\(t\)</span>: time since the start. <span class="math inline">\(\propto\)</span>: “proportional to”. <span class="math inline">\(\sqrt{t}\)</span>: the square root of <span class="math inline">\(t\)</span>. Advection: distance = drift speed × <span class="math inline">\(t\)</span>. Diffusion: the random spread of positions around the drifting average, about <span class="math inline">\(\sqrt{4Dt}\)</span>, with <span class="math inline">\(D\)</span> the diffusion coefficient (as for the Brownian walk). The ratio of the two grows as <span class="math inline">\(t / \sqrt{t} = \sqrt{t}\)</span>, so advection always wins in the end.</p></li></ol></aside></section>
 <section id="drift-beats-spread-eventually" class="slide level2">
 <h2>Drift beats spread, eventually</h2>
-
-<img data-src="slides_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · simulated data</span></p>
-<p>A weak pull towards the east (bias weight 0.1). For the first 170 steps the random spread is larger than the progress; after that, drift wins for good.</p>
-</section>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<p>A weak pull towards the east (bias weight 0.1)<sup>1</sup>. For the first 170 steps the random spread is larger than the progress; after that, drift wins for good.</p>
+<aside><ol class="aside-footnotes"><li id="fn8"><p>Bias weight <span class="math inline">\(w = 0.1\)</span>: each new heading is centred on the sum of an arrow of length 0.9 along the previous heading and one of length 0.1 towards the goal (due east), then perturbed by a von Mises turn. Right, 120 walkers: mean progress east (red), standard deviation of their north–south positions (teal); dashed: where red overtakes teal. <span class="math inline">\(t\)</span>: steps; <span class="math inline">\(\sqrt{t}\)</span>: its square root.</p></li></ol></aside></section>
 <section id="central-places" class="slide level2">
 <h2>Central places</h2>
 <p>A BCRW whose goal is its own <strong>home</strong> produces something new: the animal wanders, drifts back, wanders again. It never escapes.</p>
@@ -315,16 +355,15 @@ Giuliano Colosimo
 <p>A homing pigeon is simulated as a BCRW with a weak bias towards its loft. Over the first 10 steps its track is indistinguishable from an unbiased CRW. Over 500 steps it heads unmistakably home. Why?</p>
 <ul class="task-list">
 <li><label><input type="checkbox">The bias strength increases with time</label></li>
-<li><label><input type="checkbox" checked="">Drift accumulates linearly with time while random spread grows only with its square root</label></li>
 <li><label><input type="checkbox">The CRW component weakens over time</label></li>
 <li><label><input type="checkbox">Simulation error</label></li>
+<li><label><input type="checkbox" checked="">Drift accumulates linearly with time while random spread grows only with its square root</label></li>
 </ul>
 <div class="quiz-feedback">
-<p>The bias adds a small, consistent component to every step: after <span class="math inline">\(n\)</span> steps the drift has accumulated in proportion to <span class="math inline">\(n\)</span>. The random component partly cancels itself out, growing only as <span class="math inline">\(\sqrt{n}\)</span>. Eventually the drift must dominate.</p>
-<p>Detecting orientation in real animals is hard for exactly this reason: over a short track, even a genuine bias is swamped by noise.</p>
+<p>The bias adds a small, consistent component to every step: after <span class="math inline">\(n\)</span> steps the drift has accumulated in proportion to <span class="math inline">\(n\)</span>. The random component partly cancels itself out, growing only as <span class="math inline">\(\sqrt{n}\)</span>. Eventually the drift must dominate<sup>1</sup>.</p>
 </div>
 </div>
-</section></section>
+<aside><ol class="aside-footnotes"><li id="fn9"><p><span class="math inline">\(n\)</span>: steps since the start; <span class="math inline">\(\sqrt{n}\)</span>: its square root. A hundred times more steps gives 100 times the drift but only 10 times the spread.</p></li></ol></aside></section></section>
 <section>
 <section id="lévy-walks" class="title-slide slide level1 center" data-background-color="#14525a">
 <h1>5 · Lévy walks</h1>
@@ -333,12 +372,12 @@ Giuliano Colosimo
 <section id="the-lévy-hypothesis" class="slide level2">
 <h2>The Lévy hypothesis</h2>
 <ul>
-<li>Step lengths drawn from a <strong>power law</strong>: <span class="math inline">\(P(l) \propto l^{-\mu}\)</span>, with <span class="math inline">\(1 &lt; \mu \le 3\)</span></li>
+<li>Step lengths drawn from a <strong>power law</strong>: <span class="math inline">\(P(l) \propto l^{-\mu}\)</span>, with <span class="math inline">\(1 &lt; \mu \le 3\)</span><sup>1</sup></li>
 <li>No characteristic scale: many short steps, occasional enormous ones</li>
 <li>Viswanathan et al.&nbsp;(1996) reported Lévy flights in wandering albatrosses; Viswanathan et al.&nbsp;(1999) showed that <span class="math inline">\(\mu \approx 2\)</span> is an <strong>optimal search</strong> strategy for sparse, randomly placed targets</li>
 <li>A seductive idea: a universal, scale-free rule for foraging</li>
 </ul>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn10"><p><span class="math inline">\(l\)</span>: step length. <span class="math inline">\(P(l)\)</span>: probability density of a step of length <span class="math inline">\(l\)</span>. <span class="math inline">\(\propto\)</span>: “proportional to”. <span class="math inline">\(l^{-\mu} = 1/l^{\mu}\)</span>: longer steps are rarer, but only slowly. <span class="math inline">\(\mu\)</span> (mu): the power-law exponent; the smaller <span class="math inline">\(\mu\)</span>, the heavier the tail (more very long steps). <span class="math inline">\(1 &lt; \mu \le 3\)</span>: <span class="math inline">\(\mu\)</span> above 1 and at most 3. The law holds above a minimum step length; at <span class="math inline">\(\mu \le 1\)</span> the probabilities would add up to infinity, so it is not a valid distribution; above <span class="math inline">\(\mu = 3\)</span> very long steps are too rare to matter and the walk spreads like a Brownian one (MSD <span class="math inline">\(\propto t\)</span>). <span class="math inline">\(\approx\)</span>: “approximately equal to”.</p></li></ol></aside></section>
 <section id="the-reversal" class="slide level2">
 <h2>The reversal</h2>
 <ul>
@@ -353,10 +392,18 @@ Giuliano Colosimo
 </section>
 <section id="two-ways-to-make-a-heavy-tail" class="slide level2">
 <h2>Two ways to make a heavy tail</h2>
-
-<img data-src="slides_files/figure-revealjs/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · simulated data</span></p>
-<p>Grey: one exponential. Gold: a true power law. Red: two exponential modes, no power law anywhere — yet heavy-tailed enough that a power law beats a single exponential by thousands of AIC units.</p>
-</section>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<p>Grey: one exponential. Gold: a true power law. Red: two exponential modes, no power law anywhere — yet heavy-tailed enough that a power law beats a single exponential by thousands of AIC units<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn11"><p><span class="math inline">\(l\)</span>: step length. P(step &gt; <span class="math inline">\(l\)</span>): the proportion of steps longer than <span class="math inline">\(l\)</span>. Log–log axes: each tick is 10 times the previous. If the density falls as <span class="math inline">\(l^{-\mu}\)</span> (mu), this proportion falls as <span class="math inline">\(l^{1-\mu}\)</span>, a straight line of slope <span class="math inline">\(1 - \mu\)</span> (here <span class="math inline">\(\mu = 2\)</span>, slope −1). An exponential has one typical step length, so its tail bends down ever more steeply. AIC: Akaike information criterion; lower is better, and a difference above about 10 is decisive.</p></li></ol></aside></section>
 <section id="quiz-2" class="slide level2">
 <h2>Quiz</h2>
 <div class="quiz">
@@ -401,14 +448,14 @@ Giuliano Colosimo
 <div class="quiz">
 <p>You test whether a buffalo is range-resident by comparing its radius of gyration with 300 CRWs built from its own steps and turns. For a 36-day track it sits at the 73rd percentile; for a 157-day track of another buffalo, the 1st. What is the most important lesson?</p>
 <ul class="task-list">
+<li><label><input type="checkbox" checked="">Confinement is detectable only when the track is much longer than the time needed to cross the range</label></li>
 <li><label><input type="checkbox">Only the second buffalo is range-resident</label></li>
 <li><label><input type="checkbox">The test is broken</label></li>
-<li><label><input type="checkbox" checked="">Confinement is detectable only when the track is much longer than the time needed to cross the range</label></li>
 <li><label><input type="checkbox">More simulations would make the first test significant</label></li>
 </ul>
 <div class="quiz-feedback">
 <p>These are real results for the Kruger buffalo. Over a month, a resident and a random walker cover similar ground: the resident has not yet had time to hit the edges of its range. Only over months does the random walker keep spreading while the resident stays put.</p>
-<p>More simulations only sharpen the null distribution; they do not add information about the animal. This is the <strong>tracking duration versus occupation timescale</strong> problem — and exactly what the variogram in Session 6 diagnoses.</p>
+<p>More simulations only sharpen the null distribution; they do not add information about the animal. This is the <strong>tracking duration versus occupation timescale</strong> problem, and exactly what the variogram in Session 6 diagnoses.</p>
 </div>
 </div>
 </section>
@@ -418,29 +465,29 @@ Giuliano Colosimo
 <p><strong><a href="../../classes/class-05/exercise.html">→ Session 5 practical</a></strong></p>
 <ol type="1">
 <li>Write a correlated random walk simulator from scratch</li>
-<li>Vary κ and watch straightness emerge</li>
+<li>Vary κ and watch straightness emerge<sup>1</sup></li>
 <li>Mean squared displacement: find the ballistic–diffusive crossover</li>
 <li>Add a bias: simulate homing, and a central-place animal</li>
-<li>Exponential versus power law — discover the identifiability problem</li>
+<li>Exponential versus power law, discover the identifiability problem</li>
 <li>Is a real buffalo range-resident? Test it against a simulated null</li>
 </ol>
 </div>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn12"><p><span class="math inline">\(\kappa\)</span> (kappa): concentration of the von Mises turning-angle distribution, i.e.&nbsp;how tightly turns cluster around 0° (straight on); <span class="math inline">\(\kappa = 0\)</span> makes every turning angle equally likely, larger values give straighter paths. Straightness: net displacement divided by path length (1 = perfectly straight).</p></li></ol></aside></section>
 <section id="recap" class="slide level2">
 <h2>Recap</h2>
 <ul>
 <li>Simulation replaces the replication nature will not give you</li>
-<li>Uncorrelated walk: MSD ∝ t. CRW: ballistic at short scales, diffusive at long</li>
+<li>Uncorrelated walk: MSD ∝ t. CRW: ballistic at short scales, diffusive at long<sup>1</sup></li>
 <li>Bias adds drift, which always wins eventually; a bias towards home <strong>creates</strong> a home range</li>
 <li>Power-law step lengths are not evidence of a Lévy strategy</li>
-<li>A simulation null must match the animal in everything but the mechanism — and has power only if the track is long enough</li>
+<li>A simulation null must match the animal in everything but the mechanism, and has power only if the track is long enough</li>
 </ul>
 <h3 id="before-session-6">Before Session 6</h3>
 <ul>
-<li>Fleming et al.&nbsp;(2015), <em>Ecology</em> 96:1182 — autocorrelated KDE</li>
+<li>Fleming et al.&nbsp;(2015), <em>Ecology</em> 96:1182 (autocorrelated KDE)</li>
 <li>Make sure <code>library(ctmm)</code> and <code>library(adehabitatHR)</code> both load</li>
 </ul>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn13"><p>MSD: mean squared displacement. CRW: correlated random walk. <span class="math inline">\(\propto\)</span>: “proportional to”. <span class="math inline">\(t\)</span>: time, or the lag between positions. Ballistic: MSD <span class="math inline">\(\propto t^2\)</span>, as in straight-line travel. Diffusive: MSD <span class="math inline">\(\propto t\)</span>, so the typical distance covered (<span class="math inline">\(\sqrt{\text{MSD}}\)</span>) grows only as <span class="math inline">\(\sqrt{t}\)</span>, the square root of <span class="math inline">\(t\)</span>.</p></li></ol></aside></section>
 <section id="section" class="slide level2 center">
 <h2></h2>
 <h3 id="questions">Questions?</h3>
@@ -448,6 +495,7 @@ Giuliano Colosimo
 
 
 </section></section>
+
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <p><img src="../../assets/figures/Tor-Vergata_logo_cmyk.png" class="slide-logo"></p>

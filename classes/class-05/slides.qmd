@@ -42,7 +42,7 @@ source("R/simulators.R")
 :::
 
 Random walks are the simplest possible answers to *how* an animal moves and
-*where* it is heading. Their value is not realism — it is that they tell you
+*where* it is heading. Their value is not realism, it is that they tell you
 what to expect **if nothing else were going on**.
 
 ---
@@ -54,7 +54,7 @@ what to expect **if nothing else were going on**.
 2. The uncorrelated random walk and mean squared displacement
 3. Correlated random walks: persistence, and the scales of movement
 4. Biased random walks: advection versus diffusion
-5. Lévy walks — and an honest account of the controversy
+5. Lévy walks, and an honest account of the controversy
 6. Using simulations as hypothesis tests
 :::
 
@@ -73,7 +73,7 @@ becomes the **ground truth** you test estimators against in Sessions 6 and 7.
 
 - A tracking study observes **one realisation** of a random process
 - To ask "is this unusual?" you need the distribution of what *could* have
-  happened — and nature will not rerun the experiment
+  happened, and nature will not rerun the experiment
 - A movement model is a recipe that **generates** tracks. Run it a thousand
   times and you have that distribution
 - Compare the real track with the simulated ones: where does it fall?
@@ -115,7 +115,14 @@ par(op)
 
 [Figure produced with own R code · simulated data]{.credit}
 
-Same number of steps. Red triangle: start. Cross: the goal of the biased walk.
+Same number of steps. Red triangle: start. Cross: the goal of the biased
+walk[^walks].
+
+[^walks]: $\kappa$ (kappa): how concentrated the turning angles are; 0 means
+    every direction is equally likely, 4 means mostly small turns. $\mu$ (mu):
+    exponent of a power-law step-length distribution, whose density falls off
+    as $l^{-\mu}$ for step length $l$ (here 2.1). $\approx$: "approximately
+    equal to"; $\mu \approx 2$ gives many short steps and rare, very long ones.
 
 # 2 · The uncorrelated random walk {background-color="#14525a"}
 
@@ -126,11 +133,20 @@ Same number of steps. Red triangle: start. Cross: the goal of the biased walk.
 - Each step has a random length and a **uniformly random** direction,
   independent of the previous one
 - The animal has no memory and no goal
-- After $n$ steps the expected squared distance from the start — the **mean
-  squared displacement** — is
+- After $n$ steps the expected squared distance from the start, the **mean
+  squared displacement**, is
   $$\text{MSD}(n) = n\,\mathrm{E}[l^2]$$
 - MSD grows **linearly** with time: $\text{MSD} = 4Dt$ in two dimensions, with
-  $D$ the diffusion coefficient
+  $D$ the diffusion coefficient[^msd]
+
+[^msd]: $n$: number of steps. MSD: mean squared displacement, the average
+    squared straight-line distance from the start; MSD$(n)$: its value after
+    $n$ steps. $l$: step length; $\mathrm{E}[l^2]$: the mean of the squared
+    step lengths (square each step, then average). $t$: time. $D$: diffusion
+    coefficient, a measure of how fast walkers spread (m² per unit time); in
+    two dimensions MSD grows by $4D$ per unit time, $2D$ for each coordinate.
+    $\Delta t$ (delta t): time between steps, so $t = n\,\Delta t$ and
+    $D = \mathrm{E}[l^2] / (4\,\Delta t)$. $\sqrt{t}$: the square root of $t$.
 
 ::: {.keyidea}
 Linear MSD means the typical distance from the start grows only as
@@ -178,7 +194,14 @@ legend("topleft", c("simulated", "n E[l²]"), pch = c(16, NA), lty = c(NA, 1), l
 [Figure produced with own R code · simulated data]{.credit}
 
 Circles: the root of the expected MSD. Ten times more steps, only $\sqrt{10}
-\approx 3.2$ times further.
+\approx 3.2$ times further[^sqrt10].
+
+[^sqrt10]: MSD: mean squared displacement from the start, in km² because it
+    is a squared distance, not an area. $n$: number of steps (x-axis).
+    $\mathrm{E}[l^2]$: mean of the squared step lengths $l$. Red line:
+    $n\,\mathrm{E}[l^2]$, the expected MSD. Circles: radius
+    $\sqrt{n\,\mathrm{E}[l^2]}$, which grows as $\sqrt{n}$, the square root of
+    $n$. $\approx$: "approximately equal to".
 
 # 3 · Correlated random walks {background-color="#14525a"}
 
@@ -186,7 +209,15 @@ Circles: the root of the expected MSD. Ten times more steps, only $\sqrt{10}
 
 ## Persistence
 
-A **correlated random walk** (CRW) draws each new heading close to the last:
+A **correlated random walk** (CRW) draws each new heading close to the
+last[^crw]:
+
+[^crw]: $\phi_t$ (phi): the heading, or direction of travel, at step $t$;
+    $\phi_{t-1}$: the heading one step earlier. $\theta_t$ (theta): the turning
+    angle between them. $\sim$: "is drawn from". von Mises$(0, \kappa)$: a
+    circular version of the normal distribution, with mean 0 (no preference
+    for left or right) and concentration $\kappa$ (kappa): 0 makes every turn
+    equally likely, larger values keep turns close to 0.
 
 $$\phi_t = \phi_{t-1} + \theta_t, \qquad \theta_t \sim \text{von Mises}(0, \kappa)$$
 
@@ -226,7 +257,15 @@ legend("topright", paste("κ =", kap), col = kcols, lwd = 4, bty = "n", cex = 1.
 [Figure produced with own R code · theoretical distributions]{.credit}
 
 Every random walk in this session, and every SSF and HMM later, is built
-from one distribution of each kind.
+from one distribution of each kind[^ingredients].
+
+[^ingredients]: shape: the gamma's shape parameter. A gamma's mean is shape ×
+    scale, so scale = 500 m / shape keeps the mean at 500 m. Shape 1 is an
+    exponential, the most variable (most very short and most very long steps);
+    larger shapes bunch steps around the mean. $\kappa$ (kappa): concentration
+    of the von Mises turning angles; $\kappa = 0$ is flat (every angle equally
+    likely), larger $\kappa$ a sharper peak at 0°, going straight on. Density:
+    how common each value is; the higher the curve, the more common.
 
 ---
 
@@ -266,20 +305,29 @@ par(op)
 
 Short lags: persistence makes a CRW **ballistic** (MSD ∝ t²). Long lags: it
 forgets its direction and becomes **diffusive** (MSD ∝ t). The crossover is
-the scale of the animal's directional memory.
+the scale of the animal's directional memory[^scales].
+
+[^scales]: MSD: mean squared displacement between positions a given lag
+    apart. Lag ($t$ in the text): the time between them, here in steps.
+    $\propto$: "proportional to". On log–log axes MSD $\propto t^k$ is a
+    straight line of slope $k$, because $\log t^k = k \log t$: slope 2 for
+    straight-line travel, 1 for diffusion. Dashed and dotted lines: those
+    slopes, shifted down so as not to hide the data. $\kappa$ (kappa):
+    concentration of the turning angles; the higher $\kappa$, the longer the
+    persistence.
 
 ---
 
 ## Quiz
 
 ::: {.quiz}
-You plot MSD against lag on log–log axes for a real track. The slope is ~1.8
-at lags up to 3 hours, then ~1.0 up to 10 days, then **flattens to ~0**. What
-does each regime suggest?
+You plot MSD against lag on log–log axes for a real track. The slope is about
+1.8 at lags up to 3 hours, then about 1.0 up to 10 days, then **flattens to
+about 0**. What does each regime suggest?
 
 - [ ] Nothing — MSD is always linear for real animals
-- [x] Directed movement at short scales, random-walk-like at intermediate scales, and confinement to a home range at long scales
 - [ ] GPS error at short scales, directed movement at long scales
+- [x] Directed movement at short scales, random-walk-like at intermediate scales, and confinement to a home range at long scales
 - [ ] The track needs resampling
 
 ::: {.quiz-feedback}
@@ -307,8 +355,15 @@ Add a preferred direction — towards a den, a water hole, a breeding ground:
 - **Biased correlated random walk (BCRW)**: a compromise between the previous
   heading (persistence) and the bearing to the goal (bias)
 - Two processes act at once: **advection** (drift towards the goal, distance
-  ∝ $t$) and **diffusion** (random spread, distance ∝ $\sqrt{t}$)
+  ∝ $t$) and **diffusion** (random spread, distance ∝ $\sqrt{t}$)[^advection]
 - Over long enough times, advection always wins
+
+[^advection]: $t$: time since the start. $\propto$: "proportional to".
+    $\sqrt{t}$: the square root of $t$. Advection: distance = drift speed ×
+    $t$. Diffusion: the random spread of positions around the drifting
+    average, about $\sqrt{4Dt}$, with $D$ the diffusion coefficient (as for the
+    Brownian walk). The ratio of the two grows as $t / \sqrt{t} = \sqrt{t}$, so
+    advection always wins in the end.
 
 ::: {.keyidea}
 Weak bias is invisible over a few steps and decisive over many. That is why
@@ -341,18 +396,25 @@ points(0, 0, pch = 17, cex = 1.6, col = rust)
 slide_par()
 drift  <- rowMeans(X)
 spread <- apply(Y, 1, sd)
-plot(1:600, drift, type = "l", lwd = 4, col = rust, ylim = c(0, max(drift, spread)),
+plot(1:600, drift, type = "l", lwd = 4, col = rust, ylim = c(0, max(drift, spread) * 1.3),
      xlab = "Steps", ylab = "km", main = "Advection vs diffusion")
 lines(1:600, spread, lwd = 4, col = teal)
 cross <- which(drift > spread)[1]
-abline(v = cross, lty = 2, lwd = 2)
+segments(cross, 0, cross, max(drift, spread) * 1.05, lty = 2, lwd = 2)  # stops below the legend
 legend("topleft", c("mean progress east: grows like t", "sideways spread: grows like √t"),
        col = c(rust, teal), lwd = 4, bty = "n", cex = 1.3)
 ```
 
 [Figure produced with own R code · simulated data]{.credit}
 
-A weak pull towards the east (bias weight 0.1). For the first
+[^bias]: Bias weight $w = 0.1$: each new heading is centred on the sum of an
+    arrow of length 0.9 along the previous heading and one of length 0.1
+    towards the goal (due east), then perturbed by a von Mises turn. Right, 120
+    walkers: mean progress east (red), standard deviation of their north–south
+    positions (teal); dashed: where red overtakes teal. $t$: steps;
+    $\sqrt{t}$: its square root.
+
+A weak pull towards the east (bias weight 0.1)[^bias]. For the first
 `r round(cross, -1)` steps the random spread is larger than the progress;
 after that, drift wins for good.
 
@@ -421,18 +483,18 @@ the first 10 steps its track is indistinguishable from an unbiased CRW. Over
 500 steps it heads unmistakably home. Why?
 
 - [ ] The bias strength increases with time
-- [x] Drift accumulates linearly with time while random spread grows only with its square root
 - [ ] The CRW component weakens over time
 - [ ] Simulation error
+- [x] Drift accumulates linearly with time while random spread grows only with its square root
 
 ::: {.quiz-feedback}
 The bias adds a small, consistent component to every step: after $n$ steps
 the drift has accumulated in proportion to $n$. The random component partly
 cancels itself out, growing only as $\sqrt{n}$. Eventually the drift must
-dominate.
+dominate[^pigeon].
 
-Detecting orientation in real animals is hard for exactly this reason: over a
-short track, even a genuine bias is swamped by noise.
+[^pigeon]: $n$: steps since the start; $\sqrt{n}$: its square root. A hundred
+    times more steps gives 100 times the drift but only 10 times the spread.
 :::
 :::
 
@@ -443,12 +505,22 @@ short track, even a genuine bias is swamped by noise.
 ## The Lévy hypothesis
 
 - Step lengths drawn from a **power law**: $P(l) \propto l^{-\mu}$, with
-  $1 < \mu \le 3$
+  $1 < \mu \le 3$[^levy]
 - No characteristic scale: many short steps, occasional enormous ones
 - Viswanathan et al. (1996) reported Lévy flights in wandering albatrosses;
   Viswanathan et al. (1999) showed that $\mu \approx 2$ is an **optimal search**
   strategy for sparse, randomly placed targets
 - A seductive idea: a universal, scale-free rule for foraging
+
+[^levy]: $l$: step length. $P(l)$: probability density of a step of length
+    $l$. $\propto$: "proportional to". $l^{-\mu} = 1/l^{\mu}$: longer steps are
+    rarer, but only slowly. $\mu$ (mu): the power-law exponent; the smaller
+    $\mu$, the heavier the tail (more very long steps). $1 < \mu \le 3$: $\mu$
+    above 1 and at most 3. The law holds above a minimum step length; at
+    $\mu \le 1$ the probabilities would add up to infinity, so it is not a
+    valid distribution; above $\mu = 3$ very long steps are too rare to matter
+    and the walk spreads like a Brownian one (MSD $\propto t$). $\approx$:
+    "approximately equal to".
 
 ---
 
@@ -519,7 +591,15 @@ legend("bottomright", c("searching", "travelling"), col = c(teal, rust), lwd = 3
 
 Grey: one exponential. Gold: a true power law. Red: two exponential modes, no
 power law anywhere — yet heavy-tailed enough that a power law beats a single
-exponential by thousands of AIC units.
+exponential by thousands of AIC units[^tails].
+
+[^tails]: $l$: step length. P(step > $l$): the proportion of steps longer than
+    $l$. Log–log axes: each tick is 10 times the previous. If the density
+    falls as $l^{-\mu}$ (mu), this proportion falls as $l^{1-\mu}$, a straight
+    line of slope $1 - \mu$ (here $\mu = 2$, slope −1). An exponential has one
+    typical step length, so its tail bends down ever more steeply. AIC: Akaike
+    information criterion; lower is better, and a difference above about 10
+    is decisive.
 
 ---
 
@@ -628,9 +708,9 @@ gyration with 300 CRWs built from its own steps and turns. For a 36-day track
 it sits at the 73rd percentile; for a 157-day track of another buffalo, the
 1st. What is the most important lesson?
 
+- [x] Confinement is detectable only when the track is much longer than the time needed to cross the range
 - [ ] Only the second buffalo is range-resident
 - [ ] The test is broken
-- [x] Confinement is detectable only when the track is much longer than the time needed to cross the range
 - [ ] More simulations would make the first test significant
 
 ::: {.quiz-feedback}
@@ -641,7 +721,7 @@ while the resident stays put.
 
 More simulations only sharpen the null distribution; they do not add
 information about the animal. This is the **tracking duration versus
-occupation timescale** problem — and exactly what the variogram in Session 6
+occupation timescale** problem, and exactly what the variogram in Session 6
 diagnoses.
 :::
 :::
@@ -654,11 +734,17 @@ diagnoses.
 **[→ Session 5 practical](exercise.qmd)**
 
 1. Write a correlated random walk simulator from scratch
-2. Vary κ and watch straightness emerge
+2. Vary κ and watch straightness emerge[^kappa]
 3. Mean squared displacement: find the ballistic–diffusive crossover
 4. Add a bias: simulate homing, and a central-place animal
-5. Exponential versus power law — discover the identifiability problem
+5. Exponential versus power law, discover the identifiability problem
 6. Is a real buffalo range-resident? Test it against a simulated null
+
+[^kappa]: $\kappa$ (kappa): concentration of the von Mises turning-angle
+    distribution, i.e. how tightly turns cluster around 0° (straight on);
+    $\kappa = 0$ makes every turning angle equally likely, larger values give
+    straighter paths. Straightness: net displacement divided by path length
+    (1 = perfectly straight).
 :::
 
 ---
@@ -666,16 +752,23 @@ diagnoses.
 ## Recap
 
 - Simulation replaces the replication nature will not give you
-- Uncorrelated walk: MSD ∝ t. CRW: ballistic at short scales, diffusive at long
+- Uncorrelated walk: MSD ∝ t. CRW: ballistic at short scales, diffusive at
+  long[^recap]
 - Bias adds drift, which always wins eventually; a bias towards home
   **creates** a home range
 - Power-law step lengths are not evidence of a Lévy strategy
-- A simulation null must match the animal in everything but the mechanism —
+- A simulation null must match the animal in everything but the mechanism,
   and has power only if the track is long enough
+
+[^recap]: MSD: mean squared displacement. CRW: correlated random walk.
+    $\propto$: "proportional to". $t$: time, or the lag between positions.
+    Ballistic: MSD $\propto t^2$, as in straight-line travel. Diffusive: MSD
+    $\propto t$, so the typical distance covered ($\sqrt{\text{MSD}}$) grows
+    only as $\sqrt{t}$, the square root of $t$.
 
 ### Before Session 6
 
-- Fleming et al. (2015), *Ecology* 96:1182 — autocorrelated KDE
+- Fleming et al. (2015), *Ecology* 96:1182 (autocorrelated KDE)
 - Make sure `library(ctmm)` and `library(adehabitatHR)` both load
 
 ---

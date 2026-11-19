@@ -181,3 +181,13 @@ $code-block-font-size: 0.85em;        // ONE size for every code block in every 
 }
 .reveal .slides span.credit { color: #6b6f73; }
 .reveal .slides span.credit a { color: inherit; text-decoration: underline; }
+
+/* ---------------------------------------------------------------
+   Footnotes (Quarto puts them in an <aside> at the slide bottom).
+   A footnote whose marker sits inside a quiz's hidden feedback
+   stays hidden until the quiz is answered, so it cannot give the
+   answer away or point to text the students cannot see yet.
+----------------------------------------------------------------*/
+.reveal .slides section:has(.quiz:not(.quiz-answered) .quiz-feedback sup) > aside {
+  visibility: hidden;
+}

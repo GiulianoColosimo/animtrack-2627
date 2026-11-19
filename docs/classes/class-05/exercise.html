@@ -610,33 +610,33 @@ window.Quarto = {
         <nav id="TOC" role="doc-toc" class="toc-active"><h2 id="toc-title">On this page</h2>
    
   <ul>
-<li><a href="#task-1-a-correlated-random-walk-from-scratch" id="toc-task-1-a-correlated-random-walk-from-scratch" class="nav-link active" data-scroll-target="#task-1-a-correlated-random-walk-from-scratch">Task 1 — A correlated random walk, from scratch</a></li>
+<li><a href="#task-1-a-correlated-random-walk-from-scratch" id="toc-task-1-a-correlated-random-walk-from-scratch" class="nav-link active" data-scroll-target="#task-1-a-correlated-random-walk-from-scratch">Task 1: A correlated random walk, from scratch</a></li>
   <li>
-<a href="#task-2-persistence-makes-straightness" id="toc-task-2-persistence-makes-straightness" class="nav-link" data-scroll-target="#task-2-persistence-makes-straightness">Task 2 — Persistence makes straightness</a>
+<a href="#task-2-persistence-makes-straightness" id="toc-task-2-persistence-makes-straightness" class="nav-link" data-scroll-target="#task-2-persistence-makes-straightness">Task 2: Persistence makes straightness</a>
   <ul class="collapse">
 <li><a href="#your-turn" id="toc-your-turn" class="nav-link" data-scroll-target="#your-turn">Your turn</a></li>
   </ul>
 </li>
   <li>
-<a href="#task-3-mean-squared-displacement" id="toc-task-3-mean-squared-displacement" class="nav-link" data-scroll-target="#task-3-mean-squared-displacement">Task 3 — Mean squared displacement</a>
+<a href="#task-3-mean-squared-displacement" id="toc-task-3-mean-squared-displacement" class="nav-link" data-scroll-target="#task-3-mean-squared-displacement">Task 3: Mean squared displacement</a>
   <ul class="collapse">
 <li><a href="#your-turn-1" id="toc-your-turn-1" class="nav-link" data-scroll-target="#your-turn-1">Your turn</a></li>
   </ul>
 </li>
   <li>
-<a href="#task-4-bias-homing-and-central-places" id="toc-task-4-bias-homing-and-central-places" class="nav-link" data-scroll-target="#task-4-bias-homing-and-central-places">Task 4 — Bias: homing and central places</a>
+<a href="#task-4-bias-homing-and-central-places" id="toc-task-4-bias-homing-and-central-places" class="nav-link" data-scroll-target="#task-4-bias-homing-and-central-places">Task 4: Bias, homing and central places</a>
   <ul class="collapse">
 <li><a href="#your-turn-2" id="toc-your-turn-2" class="nav-link" data-scroll-target="#your-turn-2">Your turn</a></li>
   </ul>
 </li>
   <li>
-<a href="#task-5-is-it-a-l%C3%A9vy-walk" id="toc-task-5-is-it-a-lévy-walk" class="nav-link" data-scroll-target="#task-5-is-it-a-l%C3%A9vy-walk">Task 5 — Is it a Lévy walk?</a>
+<a href="#task-5-is-it-a-l%C3%A9vy-walk" id="toc-task-5-is-it-a-lévy-walk" class="nav-link" data-scroll-target="#task-5-is-it-a-l%C3%A9vy-walk">Task 5: Is it a Lévy walk?</a>
   <ul class="collapse">
 <li><a href="#your-turn-3" id="toc-your-turn-3" class="nav-link" data-scroll-target="#your-turn-3">Your turn</a></li>
   </ul>
 </li>
   <li>
-<a href="#task-6-is-a-buffalo-range-resident-a-simulation-test" id="toc-task-6-is-a-buffalo-range-resident-a-simulation-test" class="nav-link" data-scroll-target="#task-6-is-a-buffalo-range-resident-a-simulation-test">Task 6 — Is a buffalo range-resident? A simulation test</a>
+<a href="#task-6-is-a-buffalo-range-resident-a-simulation-test" id="toc-task-6-is-a-buffalo-range-resident-a-simulation-test" class="nav-link" data-scroll-target="#task-6-is-a-buffalo-range-resident-a-simulation-test">Task 6: Is a buffalo range-resident? A simulation test</a>
   <ul class="collapse">
 <li><a href="#your-turn-4" id="toc-your-turn-4" class="nav-link" data-scroll-target="#your-turn-4">Your turn</a></li>
   </ul>
@@ -661,7 +661,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Modified</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">September 30, 2026</p>
+      <p class="date-modified">November 19, 2026</p>
     </div>
   </div>
     
@@ -679,7 +679,7 @@ window.Quarto = {
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<section id="task-1-a-correlated-random-walk-from-scratch" class="level2"><h2 class="anchored" data-anchor-id="task-1-a-correlated-random-walk-from-scratch">Task 1 — A correlated random walk, from scratch</h2>
+<section id="task-1-a-correlated-random-walk-from-scratch" class="level2"><h2 class="anchored" data-anchor-id="task-1-a-correlated-random-walk-from-scratch">Task 1: A correlated random walk, from scratch</h2>
 <p>Three ingredients: step lengths (gamma), turning angles (von Mises), and a running sum. Write it before you look at the solution.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">simulate_crw</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">n</span>, <span class="va">shape</span> <span class="op">=</span> <span class="fl">2</span>, <span class="va">scale</span> <span class="op">=</span> <span class="fl">250</span>, <span class="va">kappa</span> <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
@@ -726,12 +726,12 @@ window.Quarto = {
 <span><span class="co">#&gt; 4    4 1701.033    4.597192   70.30837</span></span>
 <span><span class="co">#&gt; 5    5 2067.733 -801.617407  885.69208</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>Two traps worth knowing. <code><a href="https://rdrr.io/pkg/circular/man/vonmises.html">circular::rvonmises()</a></code> returns a <code>circular</code> object that misbehaves in ordinary arithmetic — convert it with <code><a href="https://rdrr.io/r/base/numeric.html">as.numeric()</a></code>. And its values lie in <span class="math inline">\([0, 2\pi)\)</span>, so wrap them to <span class="math inline">\((-\pi, \pi]\)</span> before treating them as turns left and right.</p>
+<p>Two traps worth knowing. <code><a href="https://rdrr.io/pkg/circular/man/vonmises.html">circular::rvonmises()</a></code> returns a <code>circular</code> object that misbehaves in ordinary arithmetic; convert it with <code><a href="https://rdrr.io/r/base/numeric.html">as.numeric()</a></code>. And its values lie in <span class="math inline">\([0, 2\pi)\)</span>, so wrap them to <span class="math inline">\((-\pi, \pi]\)</span> before treating them as turns left and right.</p>
 <p>The finished version of this function, and the others in this practical, lives in <code>R/simulators.R</code>. Sessions 6 and 7 <code><a href="https://rdrr.io/r/base/source.html">source()</a></code> that file.</p>
 </div>
 </div>
 </div>
-</section><section id="task-2-persistence-makes-straightness" class="level2"><h2 class="anchored" data-anchor-id="task-2-persistence-makes-straightness">Task 2 — Persistence makes straightness</h2>
+</section><section id="task-2-persistence-makes-straightness" class="level2"><h2 class="anchored" data-anchor-id="task-2-persistence-makes-straightness">Task 2: Persistence makes straightness</h2>
 <div class="cell" data-layout-align="center">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">kappas</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">10</span><span class="op">)</span></span>
@@ -786,7 +786,7 @@ window.Quarto = {
 </div>
 </div>
 </div>
-</section></section><section id="task-3-mean-squared-displacement" class="level2"><h2 class="anchored" data-anchor-id="task-3-mean-squared-displacement">Task 3 — Mean squared displacement</h2>
+</section></section><section id="task-3-mean-squared-displacement" class="level2"><h2 class="anchored" data-anchor-id="task-3-mean-squared-displacement">Task 3: Mean squared displacement</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">msd</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span>, <span class="va">lags</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html">sapply</a></span><span class="op">(</span><span class="va">lags</span>, <span class="kw">function</span><span class="op">(</span><span class="va">L</span><span class="op">)</span></span>
@@ -842,12 +842,12 @@ window.Quarto = {
 <span><span class="co">#&gt; 2     2        1.55       1.04</span></span>
 <span><span class="co">#&gt; 3    10        1.75       1.23</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The uncorrelated walk (κ = 0) has slope 1 at every lag: diffusive throughout. Persistent walks start <strong>ballistic</strong> (slope approaching 2: they keep going straight) and relax towards <strong>diffusive</strong> (slope 1) once they have forgotten their heading. The more persistent the walk, the later the crossover — at κ = 10 it has not quite finished even after 256 steps.</p>
+<p>The uncorrelated walk (κ = 0) has slope 1 at every lag: diffusive throughout. Persistent walks start <strong>ballistic</strong> (slope approaching 2: they keep going straight) and relax towards <strong>diffusive</strong> (slope 1) once they have forgotten their heading. The more persistent the walk, the later the crossover, at κ = 10 it has not quite finished even after 256 steps.</p>
 <p>On a real track, the lag at which the slope drops from ~2 to ~1 estimates how long the animal holds its direction. A slope that drops towards <strong>0</strong> means something a random walk cannot do: the animal stops getting further away.</p>
 </div>
 </div>
 </div>
-</section></section><section id="task-4-bias-homing-and-central-places" class="level2"><h2 class="anchored" data-anchor-id="task-4-bias-homing-and-central-places">Task 4 — Bias: homing and central places</h2>
+</section></section><section id="task-4-bias-homing-and-central-places" class="level2"><h2 class="anchored" data-anchor-id="task-4-bias-homing-and-central-places">Task 4: Bias, homing and central places</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html">source</a></span><span class="op">(</span><span class="st">"R/simulators.R"</span><span class="op">)</span>   <span class="co"># simulate_bcrw() and friends</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/args.html">args</a></span><span class="op">(</span><span class="va">simulate_bcrw</span><span class="op">)</span></span>
@@ -926,11 +926,11 @@ window.Quarto = {
 </div>
 </div>
 <p>A <strong>home range</strong>. Nothing in the rule mentions an area: the animal simply wanders, with a slight pull towards home. The boundary emerges.</p>
-<p>This is our <strong>ground-truth animal</strong>. Because we wrote the rule, we can simulate it for as long as we like and know its true utilisation distribution — so in Session 6 we can check which home-range estimator recovers it.</p>
+<p>This is our <strong>ground-truth animal</strong>. Because we wrote the rule, we can simulate it for as long as we like and know its true utilisation distribution, so in Session 6 we can check which home-range estimator recovers it.</p>
 </div>
 </div>
 </div>
-</section></section><section id="task-5-is-it-a-lévy-walk" class="level2"><h2 class="anchored" data-anchor-id="task-5-is-it-a-lévy-walk">Task 5 — Is it a Lévy walk?</h2>
+</section></section><section id="task-5-is-it-a-lévy-walk" class="level2"><h2 class="anchored" data-anchor-id="task-5-is-it-a-lévy-walk">Task 5: Is it a Lévy walk?</h2>
 <p>Fit two models to step lengths above a threshold <code>xmin</code>, by maximum likelihood: a (shifted) exponential and a power law (Pareto). Both have one parameter, so AIC compares them fairly.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">compare_tails</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">xmin</span><span class="op">)</span> <span class="op">{</span></span>
@@ -976,13 +976,13 @@ window.Quarto = {
 <span><span class="co">#&gt; 2     power law, mu = 2 2000   2.00           36053         23643   power law</span></span>
 <span><span class="co">#&gt; 3 two exponential modes 2000   1.43           28076         25856   power law</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The method gets the first two right. But the <strong>mixture of two exponentials</strong> — two ordinary random walks, no power law anywhere — is “identified” as a power law, decisively. That is Benhamou’s (2007) point: a heavy-tailed step-length distribution is what you get whenever an animal switches between short-step and long-step behaviours.</p>
-<p>A power-law fit describes the <strong>shape</strong> of the distribution. It cannot tell you the <strong>process</strong>. To claim a Lévy strategy you must first rule out that the long steps belong to a separate behavioural state — which is what the hidden Markov models of Session 8 are for.</p>
+<p>The method gets the first two right. But the <strong>mixture of two exponentials</strong>, two ordinary random walks, no power law anywhere, is “identified” as a power law, decisively. That is Benhamou’s (2007) point: a heavy-tailed step-length distribution is what you get whenever an animal switches between short-step and long-step behaviours.</p>
+<p>A power-law fit describes the <strong>shape</strong> of the distribution. It cannot tell you the <strong>process</strong>. To claim a Lévy strategy you must first rule out that the long steps belong to a separate behavioural state, which is what the hidden Markov models of Session 8 are for.</p>
 </div>
 </div>
 </div>
-</section></section><section id="task-6-is-a-buffalo-range-resident-a-simulation-test" class="level2"><h2 class="anchored" data-anchor-id="task-6-is-a-buffalo-range-resident-a-simulation-test">Task 6 — Is a buffalo range-resident? A simulation test</h2>
-<p>Null hypothesis: the buffalo moves like a correlated random walk with its <strong>own</strong> step-length and turning-angle distributions, and no memory of place. Statistic: the <strong>radius of gyration</strong> of its longest continuous burst — the root-mean-square distance of its positions from their centre.</p>
+</section></section><section id="task-6-is-a-buffalo-range-resident-a-simulation-test" class="level2"><h2 class="anchored" data-anchor-id="task-6-is-a-buffalo-range-resident-a-simulation-test">Task 6: Is a buffalo range-resident? A simulation test</h2>
+<p>Null hypothesis: the buffalo moves like a correlated random walk with its <strong>own</strong> step-length and turning-angle distributions, and no memory of place. Statistic: the <strong>radius of gyration</strong> of its longest continuous burst, the root-mean-square distance of its positions from their centre.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="downlit sourceCode r code-with-copy"><code class="sourceCode R"><span><span class="va">buffalo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/read.table.html">read.csv</a></span><span class="op">(</span><span class="st">"data/buffalo_kruger.csv.gz"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/transmute.html">transmute</a></span><span class="op">(</span>id <span class="op">=</span> <span class="va">individual.local.identifier</span>, t <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html">as.POSIXct</a></span><span class="op">(</span><span class="va">timestamp</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span>,</span>
@@ -1100,17 +1100,17 @@ window.Quarto = {
 <p>Why must the null CRW use the animal’s <strong>own</strong> fitted step and turn distributions?</p>
 <ul class="task-list">
 <li><label><input type="checkbox">To make the simulation faster</label></li>
-<li><label><input type="checkbox" checked="">So that the null differs from the animal only in the mechanism being tested</label></li>
 <li><label><input type="checkbox">Because <code>simulate_crw()</code> requires them</label></li>
 <li><label><input type="checkbox">It does not matter which distributions you use</label></li>
+<li><label><input type="checkbox" checked="">So that the null differs from the animal only in the mechanism being tested</label></li>
 </ul>
 <div class="quiz-feedback">
-<p>If the null used shorter steps than the animal, the animal would look “less confined” simply because it moves further per hour. A null must match the animal in everything <strong>except</strong> the mechanism under test — here, memory of place — or rejecting it tells you nothing.</p>
+<p>If the null used shorter steps than the animal, the animal would look “less confined” simply because it moves further per hour. A null must match the animal in everything <strong>except</strong> the mechanism under test, memory of place, or rejecting it tells you nothing.</p>
 </div>
 </div>
 </section><section id="before-session-6" class="level2"><h2 class="anchored" data-anchor-id="before-session-6">Before Session 6</h2>
 <ul>
-<li>Fleming et al.&nbsp;(2015), <em>Ecology</em> 96:1182 — autocorrelated KDE.</li>
+<li>Fleming et al.&nbsp;(2015), <em>Ecology</em> 96:1182 (autocorrelated KDE).</li>
 <li>Make sure <code><a href="https://github.com/ctmm-initiative/ctmm">library(ctmm)</a></code> and <code><a href="https://rdrr.io/r/base/library.html">library(adehabitatHR)</a></code> both load.</li>
 </ul>
 
