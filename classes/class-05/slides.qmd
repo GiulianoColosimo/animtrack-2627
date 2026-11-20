@@ -197,7 +197,7 @@ Circles: the root of the expected MSD. Ten times more steps, only $\sqrt{10}
 \approx 3.2$ times further[^sqrt10].
 
 [^sqrt10]: MSD: mean squared displacement from the start, in km² because it
-    is a squared distance, not an area. $n$: number of steps (x-axis).
+    is a squared distance, not an area. MSD has units of km² because it averages squared distances; it is not the area the animal covered. Its square root is a typical distance from the start, in km. $n$: number of steps (x-axis).
     $\mathrm{E}[l^2]$: mean of the squared step lengths $l$. Red line:
     $n\,\mathrm{E}[l^2]$, the expected MSD. Circles: radius
     $\sqrt{n\,\mathrm{E}[l^2]}$, which grows as $\sqrt{n}$, the square root of

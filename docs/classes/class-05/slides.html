@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.8.21">
 
   <meta name="author" content="Giuliano Colosimo">
-  <meta name="dcterms.date" content="2026-11-19">
+  <meta name="dcterms.date" content="2026-11-20">
   <title>Animal Tracking – Movement models and simulation</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -149,7 +149,7 @@ Giuliano Colosimo
     </div>
 </div>
 
-  <p class="date">2026-11-19</p>
+  <p class="date">2026-11-20</p>
 </section>
 <section id="today" class="slide level2">
 <h2>Today</h2>
@@ -238,7 +238,7 @@ Giuliano Colosimo
 <p><span class="credit">Figure produced with own R code · simulated data</span></p>
 <p>Circles: the root of the expected MSD. Ten times more steps, only <span class="math inline">\(\sqrt{10}
 \approx 3.2\)</span> times further<sup>1</sup>.</p>
-<aside><ol class="aside-footnotes"><li id="fn3"><p>MSD: mean squared displacement from the start, in km² because it is a squared distance, not an area. <span class="math inline">\(n\)</span>: number of steps (x-axis). <span class="math inline">\(\mathrm{E}[l^2]\)</span>: mean of the squared step lengths <span class="math inline">\(l\)</span>. Red line: <span class="math inline">\(n\,\mathrm{E}[l^2]\)</span>, the expected MSD. Circles: radius <span class="math inline">\(\sqrt{n\,\mathrm{E}[l^2]}\)</span>, which grows as <span class="math inline">\(\sqrt{n}\)</span>, the square root of <span class="math inline">\(n\)</span>. <span class="math inline">\(\approx\)</span>: “approximately equal to”.</p></li></ol></aside></section></section>
+<aside><ol class="aside-footnotes"><li id="fn3"><p>MSD: mean squared displacement from the start, in km² because it is a squared distance, not an area. MSD has units of km² because it averages squared distances; it is not the area the animal covered. Its square root is a typical distance from the start, in km. <span class="math inline">\(n\)</span>: number of steps (x-axis). <span class="math inline">\(\mathrm{E}[l^2]\)</span>: mean of the squared step lengths <span class="math inline">\(l\)</span>. Red line: <span class="math inline">\(n\,\mathrm{E}[l^2]\)</span>, the expected MSD. Circles: radius <span class="math inline">\(\sqrt{n\,\mathrm{E}[l^2]}\)</span>, which grows as <span class="math inline">\(\sqrt{n}\)</span>, the square root of <span class="math inline">\(n\)</span>. <span class="math inline">\(\approx\)</span>: “approximately equal to”.</p></li></ol></aside></section></section>
 <section>
 <section id="correlated-random-walks" class="title-slide slide level1 center" data-background-color="#14525a">
 <h1>3 · Correlated random walks</h1>
