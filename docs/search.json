@@ -1345,7 +1345,7 @@
     "href": "calendar.html",
     "title": "Calendar",
     "section": "",
-    "text": "The course began on Friday 16 October 2026 and runs for eight sessions until Friday 11 December. The deadline for the final report will be published here during the course.\n\n\n\n\n\n\n\n\nDay\nTime\nLocation\n\n\n\nSessions\nFriday\n11:00-13:00\nTo be announced\n\n\nMini-project pitches\nFriday, 11 December\nlast 20 minutes of Session 8\nTo be announced\n\n\nFinal report submission\nTBD\nTBD\nTBD",
+    "text": "The course began on Friday 16 October 2026 and runs for eight sessions until Friday 18 December. The deadline for the final report will be published here during the course.\n\n\n\n\n\n\n\n\nDay\nTime\nLocation\n\n\n\nSessions\nFriday\n11:00-13:00\nTo be announced\n\n\nMini-project pitches\nFriday, 18 December\nlast 20 minutes of Session 8\nTo be announced\n\n\nFinal report submission\nTBD\nTBD\nTBD",
     "crumbs": [
       "Home",
       "Calendar"
@@ -1356,7 +1356,7 @@
     "href": "calendar.html#session-by-session",
     "title": "Calendar",
     "section": "Session by session",
-    "text": "Session by session\n\n\n\n\nSession\nDate\nTopic\nMaterials\n\n\n\n1\nFri 16 Oct\nFoundations: why animals move, tracking technologies\n\nSlides · Practical\n\n\n\n2\nFri 23 Oct\nSpatial data in R: sf, terra, projections\n\nSlides · Practical\n\n\n\n3\nFri 30 Oct\nFrom fixes to trajectories: cleaning, bursts, resampling\n\nSlides · Practical\n\n\n\n—\nFri 06 Nov\nCanceled\n\n\n\n4\nFri 13 Nov\nQuantifying movement: path descriptors, behaviour\n\nSlides · Practical\n\n\n\n5\nFri 20 Nov\nMovement models: random walks and simulation\n\nSlides · Practical\n\n\n\n6\nFri 27 Nov\nHome ranges: MCP, KDE, BBMM, AKDE\n\nSlides · Practical\n\n\n\n7\nFri 04 Dec\nHabitat selection: RSF and SSF\n\nSlides · Practical\n\n\n\n8\nFri 11 Dec\nHidden Markov models, frontier, mini-project pitches\n\nSlides · Practical\n\n\n\n\n\n\nThe session of Friday 6 November is canceled. Sessions 4–8 each move one week later, so the course now ends on Friday 11 December.",
+    "text": "Session by session\n\n\n\n\nSession\nDate\nTopic\nMaterials\n\n\n\n1\nFri 16 Oct\nFoundations: why animals move, tracking technologies\n\nSlides · Practical\n\n\n\n2\nFri 23 Oct\nSpatial data in R: sf, terra, projections\n\nSlides · Practical\n\n\n\n3\nFri 30 Oct\nFrom fixes to trajectories: cleaning, bursts, resampling\n\nSlides · Practical\n\n\n\n—\nFri 06 Nov\nCanceled\n\n\n\n4\nFri 13 Nov\nQuantifying movement: path descriptors, behaviour\n\nSlides · Practical\n\n\n\n5\nFri 20 Nov\nMovement models: random walks and simulation\n\nSlides · Practical\n\n\n\n—\nFri 27 Nov\nCanceled\n\n\n\n6\nFri 04 Dec\nHome ranges: MCP, KDE, BBMM, AKDE\n\nSlides · Practical\n\n\n\n7\nFri 11 Dec\nHabitat selection: RSF and SSF\n\nSlides · Practical\n\n\n\n8\nFri 18 Dec\nHidden Markov models, frontier, mini-project pitches\n\nSlides · Practical\n\n\n\n\n\n\nThe sessions of Friday 6 November and Friday 27 November are canceled. Sessions 4–5 moved one week later and Sessions 6–8 two weeks later, so the course now ends on Friday 18 December.",
     "crumbs": [
       "Home",
       "Calendar"
@@ -4726,7 +4726,7 @@
     "href": "index.html#course-at-a-glance",
     "title": "Animal Tracking in Conservation Biology",
     "section": "Course at a glance",
-    "text": "Course at a glance\n\n\n\nDegree\nMSc Biologia Ambientale\n\n\nCredits\n2 CFU — 16 hours\n\n\nStructure\n8 sessions × 2 hours: ~45 minutes of theory, ~75 minutes of R\n\n\nWhen\nFridays 11:00–13:00, 16 October – 11 December 2026 (no session on 6 November) — see the calendar\n\n\nLanguage\nEnglish\n\n\nSoftware\nR, RStudio, Quarto — all free and open source\n\n\nAssessment\nReproducible report, weekly practicals, participation — see the syllabus",
+    "text": "Course at a glance\n\n\n\nDegree\nMSc Biologia Ambientale\n\n\nCredits\n2 CFU — 16 hours\n\n\nStructure\n8 sessions × 2 hours: ~45 minutes of theory, ~75 minutes of R\n\n\nWhen\nFridays 11:00–13:00, 16 October – 18 December 2026 (no session on 6 or 27 November) — see the calendar\n\n\nLanguage\nEnglish\n\n\nSoftware\nR, RStudio, Quarto — all free and open source\n\n\nAssessment\nReproducible report, weekly practicals, participation — see the syllabus",
     "crumbs": [
       "Home"
     ]
