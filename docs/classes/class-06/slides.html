@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.8.21">
 
   <meta name="author" content="Giuliano Colosimo">
-  <meta name="dcterms.date" content="2026-11-12">
+  <meta name="dcterms.date" content="2026-12-04">
   <title>Animal Tracking – Home ranges and space use</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,7 +30,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-3ac394b1d208f7e66508159e07493236.css">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-786e4ece1a4ab410cf413721042419d1.css">
   <link rel="stylesheet" href="../../assets/quiz.css">
   <link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -149,14 +149,14 @@ Giuliano Colosimo
     </div>
 </div>
 
-  <p class="date">2026-11-12</p>
+  <p class="date">2026-12-04</p>
 </section>
 <section id="today" class="slide level2">
 <h2>Today</h2>
 <div class="paradigm">
 <p><span class="pbox">Internal state</span> <span class="pbox">Motion capacity</span> <span class="pbox on">Navigation capacity</span> <span class="pbox on">External factors</span> <span class="pbox path on">Movement path</span></p>
 </div>
-<p>A home range is what a path looks like when <strong>memory</strong> (navigation) and the <strong>distribution of resources</strong> (external factors) keep an animal in one place. Today: how to estimate it — and when it does not exist.</p>
+<p>A home range is what a path looks like when <strong>memory</strong> (navigation) and the <strong>distribution of resources</strong> (external factors) keep an animal in one place. Today: how to estimate it, and when it does not exist.</p>
 </section>
 <section id="where-we-are-going" class="slide level2">
 <h2>Where we are going</h2>
@@ -171,7 +171,7 @@ Giuliano Colosimo
 </div>
 <div class="fragment">
 <div class="keyidea">
-<p>Today’s real learning objective is the comparison: four estimators, one animal, four different answers — and a simulated animal whose true answer we know.</p>
+<p>Today’s real learning objective is the comparison: four estimators, one animal, four different answers and a simulated animal whose true answer we know.</p>
 </div>
 </div>
 </section>
@@ -183,13 +183,13 @@ Giuliano Colosimo
 <section id="burts-definition" class="slide level2">
 <h2>Burt’s definition</h2>
 <blockquote>
-<p>“That area traversed by the individual in its normal activities of food gathering, mating and caring for young.” — Burt (1943)</p>
+<p>“That area traversed by the individual in its normal activities of food gathering, mating and caring for young.” (Burt, 1943)</p>
 </blockquote>
 <div class="fragment">
 <ul>
 <li>Note what it <strong>excludes</strong>: exploratory forays, migration, dispersal</li>
 <li>Note what it does <strong>not</strong> say: nothing about probability, nothing about 95%</li>
-<li>Powell &amp; Mitchell (2012): a home range is the part of its <strong>cognitive map</strong> an animal chooses to keep up to date — our estimators are crude proxies</li>
+<li>Powell &amp; Mitchell (2012): a home range is the part of the <strong>cognitive map</strong> an animal chooses to keep up to date. Our estimators are crude proxies!</li>
 </ul>
 </div>
 </section>
@@ -214,16 +214,16 @@ Giuliano Colosimo
 <p>The smallest convex polygon containing <span class="math inline">\(x\)</span>% of the fixes.</p>
 <div class="columns">
 <div class="column" style="width:50%;">
-<p><strong>For</strong></p>
+<p><strong>Pros</strong></p>
 <ul>
 <li>Trivial to compute and explain</li>
 <li>Comparable with a century of literature</li>
 <li>No smoothing parameter to argue about</li>
 </ul>
 </div><div class="column" style="width:50%;">
-<p><strong>Against</strong></p>
+<p><strong>Cons</strong></p>
 <ul>
-<li><strong>Convex</strong> — includes land never used</li>
+<li>Convex, so it includes land never used</li>
 <li>Sensitive to outliers and sample size</li>
 <li>Area depends on how long you tracked</li>
 <li>No density information</li>
@@ -251,8 +251,8 @@ Giuliano Colosimo
 <li>Gives a <strong>density</strong>: core areas, disjoint patches, used and unused parts</li>
 <li>The answer is dominated by the <strong>bandwidth</strong> <span class="math inline">\(h\)</span>
 <ul>
-<li><span class="math inline">\(h_\text{ref}\)</span> — optimal if the UD were a single bivariate normal; usually <strong>over-smooths</strong> real, multi-modal ranges</li>
-<li><span class="math inline">\(h_\text{LSCV}\)</span> — least-squares cross-validation; often <strong>under-smooths</strong> into fragments, and frequently <strong>fails to converge</strong></li>
+<li><span class="math inline">\(h_\text{ref}\)</span>: optimal if the UD were a single bivariate normal; usually <strong>over-smooths</strong> real, multi-modal ranges</li>
+<li><span class="math inline">\(h_\text{LSCV}\)</span>: least-squares cross-validation; often <strong>under-smooths</strong> into fragments, and frequently <strong>fails to converge</strong></li>
 </ul></li>
 </ul>
 </section>
@@ -262,6 +262,40 @@ Giuliano Colosimo
 <img data-src="slides_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · simulated data</span></p>
 <p>Ten fixes (ticks) in one dimension. Each gets a bump (thin lines); their sum (thick line) is the estimated UD. Same fixes, two bandwidths, two stories.</p>
 </section>
+<section id="bandwidth-how-far-each-fix-spreads" class="slide level2">
+<h2>Bandwidth: how far each fix spreads</h2>
+
+<img data-src="slides_files/figure-revealjs/bandwidth-explained-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<p>The <strong>bandwidth</strong> <span class="math inline">\(h\)</span> is how far each fix spreads (red circle), like the amount of blur on a photo. Too small leaves gaps and fragments; too large adds land the animal never used. Dashed: the true range, 35 km². With real data it is unknown, so <span class="math inline">\(h\)</span> is chosen by a rule, such as <span class="math inline">\(h_\text{ref}\)</span> or LSCV.</p>
+</section>
+<section id="the-reference-bandwidth-a-simple-formula" class="slide level2">
+<h2>The reference bandwidth: a simple formula</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/href-explained-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<p><span class="math inline">\(h_\text{ref} = \sigma\, n^{-1/6}\)</span> needs only how scattered the fixes are and how many there are<sup>1</sup>. It works well for <strong>one round patch</strong>. With <strong>two patches</strong>, the gap between them inflates <span class="math inline">\(\sigma\)</span>, so <span class="math inline">\(h\)</span> is too large and the range swells on all sides.</p>
+<aside><ol class="aside-footnotes"><li id="fn1"><p><span class="math inline">\(\sigma\)</span> (sigma): the scatter of the fixes, i.e.&nbsp;the square root of their mean variance in x and y (gold circle, centred on the mean position). <span class="math inline">\(n\)</span>: the number of fixes (here 80), assumed independent. <span class="math inline">\(n^{-1/6}\)</span>: 1 divided by the sixth root of <span class="math inline">\(n\)</span>, so 64 times more fixes halve <span class="math inline">\(h\)</span>.</p></li></ol></aside></section>
+<section id="lscv-let-the-fixes-choose-the-bandwidth" class="slide level2">
+<h2>LSCV: let the fixes choose the bandwidth</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/lscv-explained-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<p>Leave out each fix in turn and check how well the others predict it, with a penalty for spiky maps. The best (lowest) score gives <span class="math inline">\(h_\text{LSCV}\)</span><sup>1</sup>. If the fixes are independent, the score follows the true error, known here because the data are simulated.</p>
+<aside><ol class="aside-footnotes"><li id="fn2"><p>LSCV: least-squares cross-validation. Too large an <span class="math inline">\(h\)</span> spreads the map too thin to predict the left-out fixes; too small an <span class="math inline">\(h\)</span> makes it spiky. Together they estimate the squared difference from the true distribution (the true error). Matching the true area this closely is partly luck.</p></li></ol></aside></section>
 <section id="same-buffalo-two-bandwidths" class="slide level2">
 <h2>Same buffalo, two bandwidths</h2>
 <p>The buffalo Cilla, hourly fixes over 5 months, 95% contours:</p>
@@ -269,23 +303,29 @@ Giuliano Colosimo
 <img data-src="slides_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
 <div class="fragment">
 <div class="keyidea">
-<p>A factor of three from one analyst’s choice. Report the bandwidth selector — and check whether LSCV actually converged. <code>adehabitatHR</code> warns you; papers rarely do.</p>
+<p>A factor of three from one analyst’s choice. Report the bandwidth selector, and check whether LSCV actually converged. <code>adehabitatHR</code> warns you; papers rarely do.</p>
 </div>
 </div>
+</section>
+<section id="what-does-it-mean-that-lscv-converged" class="slide level2">
+<h2>What does it mean that LSCV converged?</h2>
+
+<img data-src="slides_files/figure-revealjs/lscv-convergence-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
+<p>LSCV scores 100 bandwidths (between the dotted lines) and keeps the best. <strong>Converged</strong>: the best one is a minimum, with worse scores on both sides. <strong>Not converged</strong>: it sits at the edge, so <span class="math inline">\(h\)</span> is only where the search stopped. Converged does not mean correct: it only says that a minimum was found.</p>
 </section>
 <section id="quiz" class="slide level2">
 <h2>Quiz</h2>
 <div class="quiz">
 <p>You compute a 95% KDE with LSCV and get a range three times smaller than with <span class="math inline">\(h_\text{ref}\)</span>, made of dozens of small islands. <code>kernelUD()</code> printed “the algorithm did not converge”. What do you report?</p>
 <ul class="task-list">
-<li><label><input type="checkbox">The LSCV result — it is data-driven and <span class="math inline">\(h_\text{ref}\)</span> is known to over-smooth</label></li>
+<li><label><input type="checkbox">The LSCV result. It is data-driven and <span class="math inline">\(h_\text{ref}\)</span> is known to over-smooth</label></li>
 <li><label><input type="checkbox">The average of the two</label></li>
 <li><label><input type="checkbox" checked="">That the KDE area is not well determined by these data, and prefer an estimator that accounts for autocorrelation</label></li>
 <li><label><input type="checkbox">The <span class="math inline">\(h_\text{ref}\)</span> result, because it converged</label></li>
 </ul>
 <div class="quiz-feedback">
 <p>LSCV fails in a characteristic way on GPS data: with many autocorrelated fixes it chooses a tiny bandwidth that treats every cluster of consecutive fixes as a separate hotspot. A non-converged bandwidth is not a result.</p>
-<p><span class="math inline">\(h_\text{ref}\)</span> “converges” only because it is a formula — it assumes a unimodal range and has no way to be wrong in public. Neither is trustworthy here. The disagreement itself is the finding: these data do not pin down a KDE area, which points to the autocorrelation-aware methods on the next slides.</p>
+<p><span class="math inline">\(h_\text{ref}\)</span> “converges” only because it is a formula. It assumes a unimodal range and has no way to be wrong in public. Neither is trustworthy here. The disagreement itself is the finding: these data do not pin down a KDE area, which points to the autocorrelation-aware methods on the next slides.</p>
 </div>
 </div>
 </section></section>
@@ -298,10 +338,10 @@ Giuliano Colosimo
 <h2>The problem classical KDE has with GPS</h2>
 <p>Classical KDE assumes fixes are <strong>independent</strong> draws from the UD.</p>
 <div class="fragment">
-<p>Hourly GPS fixes are nothing of the sort — the animal was 300 m away an hour ago and will be 300 m away in an hour.</p>
+<p>Hourly GPS fixes are nothing of the sort: the animal was 300 m away an hour ago and will be 300 m away in an hour.</p>
 <ul>
 <li>The <strong>effective</strong> sample size is far smaller than <span class="math inline">\(n\)</span></li>
-<li>The UD comes out <strong>too narrow</strong> — the range is under-estimated</li>
+<li>The UD comes out <strong>too narrow</strong> and the range is under-estimated</li>
 <li>Collecting more fixes at a higher rate makes it <strong>worse</strong>, not better</li>
 </ul>
 <div class="keyidea">
@@ -322,10 +362,10 @@ Giuliano Colosimo
 <li>The uncertainty of the bridge <strong>grows with the time gap</strong> and shrinks near each fix, scaled by a mobility parameter estimated from the data</li>
 <li>Uses the order of the fixes, not just their positions</li>
 <li>Handles <strong>irregular sampling</strong> naturally</li>
-<li>Answers a specific question: <strong>where was the animal during the tracking period?</strong> — its <em>occurrence</em> distribution</li>
+<li>Answers a specific question: <strong>where was the animal during the tracking period?</strong>, its <em>occurrence</em> distribution</li>
 </ul>
 <div class="keyidea">
-<p>A Brownian bridge maps where the animal <strong>went</strong>, not where it <strong>could go</strong>. It shrinks around the observed path, so it is usually the smallest of the estimates — correctly so, for the question it answers.</p>
+<p>A Brownian bridge maps where the animal <strong>went</strong>, not where it <strong>could go</strong>. It shrinks around the observed path, so it is usually the smallest of the estimates (correctly so, for the question it answers).</p>
 </div>
 </section>
 <section id="autocorrelation-is-information" class="slide level2">
@@ -338,14 +378,14 @@ Giuliano Colosimo
 <li>Weight the kernel accordingly: <strong>AKDE</strong></li>
 </ol>
 <div class="keyidea">
-<p>AKDE estimates the <strong>range</strong> distribution — where the animal would be found in the long run — and gives it a <strong>confidence interval</strong>. If you track for three range-crossing times, you effectively have three observations, however many fixes you collected.</p>
+<p>AKDE estimates the <strong>range</strong> distribution, where the animal would be found in the long run, and gives it a <strong>confidence interval</strong>. If you track for three range-crossing times, you effectively have three observations, however many fixes you collected.</p>
 </div>
 </section>
 <section id="where-it-went-where-it-lives" class="slide level2">
 <h2>Where it went, where it lives</h2>
 
 <img data-src="slides_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
-<p>Cilla again, on the same scale. The bridge hugs the path she travelled; AKDE estimates the range she would use given time, with its confidence interval (dashed).</p>
+<p>Cilla again, on the same scale. The bridge hugs the path she traveled; AKDE estimates the range she would use given time, with its confidence interval (dashed).</p>
 </section>
 <section id="the-variogram" class="slide level2">
 <h2>The variogram</h2>
@@ -359,6 +399,12 @@ Giuliano Colosimo
 <div class="keyidea">
 <p>Look at the variogram <strong>before</strong> estimating any home range. No asymptote, no home range.</p>
 </div>
+</section>
+<section id="building-a-variogram-two-simulated-animals" class="slide level2">
+<h2>Building a variogram: two simulated animals</h2>
+
+<img data-src="slides_files/figure-revealjs/simulated-variogram-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<p>Same steps and turns, but the first animal is pulled home. Black lines join positions 5 days apart: their average squared length, over all such pairs, sets one dot on the curve. Repeat for every lag to get the variogram.</p>
 </section>
 <section id="two-variograms" class="slide level2">
 <h2>Two variograms</h2>
@@ -391,12 +437,12 @@ Giuliano Colosimo
 <h2>Stationarity and the occupation timescale</h2>
 <ul>
 <li>Every estimator assumes the UD is <strong>stationary</strong> over the tracking period: the animal’s space use is not systematically changing</li>
-<li>Seasonal shifts, dispersal and migration all violate it — segment first (Session 4) and estimate one range per stationary period</li>
+<li>Seasonal shifts, dispersal and migration all violate it. Segment first (Session 4) and estimate one range per stationary period</li>
 <li>The track must be much longer than the <strong>range-crossing time</strong>, or the animal has not yet shown you its range</li>
 <li>In Session 5, a buffalo tracked for 36 days was indistinguishable from a random walker; one tracked for 157 days was clearly confined</li>
 </ul>
 <div class="keyidea">
-<p>“Must the time series be stationary?” Yes — over the timescale you summarise. A home range is always a home range <em>for a stated period</em>.</p>
+<p>“Must the time series be stationary?” Yes, over the timescale you summarise. A home range is always a home range <em>for a stated period</em>.</p>
 </div>
 </section>
 <section id="choosing-an-estimator" class="slide level2">
@@ -454,13 +500,13 @@ Giuliano Colosimo
 <div class="quiz">
 <p>For one buffalo you get 95% areas of: MCP 274 km², KDE (<span class="math inline">\(h_\text{ref}\)</span>) 290 km², Brownian bridge 110 km², AKDE 400 km². Which statement is correct?</p>
 <ul class="task-list">
+<li><label><input type="checkbox" checked="">BBMM and AKDE answer different questions. Where it went versus where it lives</label></li>
 <li><label><input type="checkbox">AKDE is wrong because it disagrees with the others</label></li>
 <li><label><input type="checkbox">The Brownian bridge is wrong because it is the smallest</label></li>
-<li><label><input type="checkbox" checked="">BBMM and AKDE answer different questions — where it went versus where it lives</label></li>
 <li><label><input type="checkbox">The average, 269 km², is the best estimate</label></li>
 </ul>
 <div class="quiz-feedback">
-<p>These are the real values for the buffalo Cilla. The Brownian bridge estimates the <strong>occurrence</strong> distribution — the area around the path actually travelled during tracking — so it hugs the path. AKDE estimates the <strong>range</strong> distribution — where the animal would be found in the long run — and inflates the area to account for the parts of the range the animal would visit given more time.</p>
+<p>These are the real values for the buffalo Cilla. The Brownian bridge estimates the <strong>occurrence</strong> distribution, the area around the path actually travelled during tracking, so it hugs the path. AKDE estimates the <strong>range</strong> distribution,where the animal would be found in the long run, and inflates the area to account for the parts of the range the animal would visit given more time.</p>
 <p>Averaging estimates of different quantities produces a number that answers no question. Choose the estimator from the question, and state the question.</p>
 </div>
 </div>
@@ -499,6 +545,7 @@ Giuliano Colosimo
 
 
 </section></section>
+
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <p><img src="../../assets/figures/Tor-Vergata_logo_cmyk.png" class="slide-logo"></p>

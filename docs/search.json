@@ -3549,7 +3549,7 @@
     "href": "classes/class-06/slides.html#today",
     "title": "Home ranges and space use",
     "section": "Today",
-    "text": "Today\n\nInternal state Motion capacity Navigation capacity External factors Movement path\n\nA home range is what a path looks like when memory (navigation) and the distribution of resources (external factors) keep an animal in one place. Today: how to estimate it — and when it does not exist.",
+    "text": "Today\n\nInternal state Motion capacity Navigation capacity External factors Movement path\n\nA home range is what a path looks like when memory (navigation) and the distribution of resources (external factors) keep an animal in one place. Today: how to estimate it, and when it does not exist.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3562,7 +3562,7 @@
     "href": "classes/class-06/slides.html#where-we-are-going",
     "title": "Home ranges and space use",
     "section": "Where we are going",
-    "text": "Where we are going\n\n\nFrom territorial polygons to probabilistic utilisation distributions\nMCP, and why it is still reported\nKernel density estimation, and its sensitivity to bandwidth\nAutocorrelation: from nuisance (Brownian bridges) to information (AKDE)\nWhen a home range is a valid concept: stationarity and the occupation timescale\n\n\n\n\nToday’s real learning objective is the comparison: four estimators, one animal, four different answers — and a simulated animal whose true answer we know.",
+    "text": "Where we are going\n\n\nFrom territorial polygons to probabilistic utilisation distributions\nMCP, and why it is still reported\nKernel density estimation, and its sensitivity to bandwidth\nAutocorrelation: from nuisance (Brownian bridges) to information (AKDE)\nWhen a home range is a valid concept: stationarity and the occupation timescale\n\n\n\n\nToday’s real learning objective is the comparison: four estimators, one animal, four different answers and a simulated animal whose true answer we know.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3575,7 +3575,7 @@
     "href": "classes/class-06/slides.html#burts-definition",
     "title": "Home ranges and space use",
     "section": "Burt’s definition",
-    "text": "Burt’s definition\n\n“That area traversed by the individual in its normal activities of food gathering, mating and caring for young.” — Burt (1943)\n\n\n\nNote what it excludes: exploratory forays, migration, dispersal\nNote what it does not say: nothing about probability, nothing about 95%\nPowell & Mitchell (2012): a home range is the part of its cognitive map an animal chooses to keep up to date — our estimators are crude proxies",
+    "text": "Burt’s definition\n\n“That area traversed by the individual in its normal activities of food gathering, mating and caring for young.” (Burt, 1943)\n\n\n\nNote what it excludes: exploratory forays, migration, dispersal\nNote what it does not say: nothing about probability, nothing about 95%\nPowell & Mitchell (2012): a home range is the part of the cognitive map an animal chooses to keep up to date. Our estimators are crude proxies!",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3601,7 +3601,7 @@
     "href": "classes/class-06/slides.html#mcp",
     "title": "Home ranges and space use",
     "section": "MCP",
-    "text": "MCP\nThe smallest convex polygon containing \\(x\\)% of the fixes.\n\n\nFor\n\nTrivial to compute and explain\nComparable with a century of literature\nNo smoothing parameter to argue about\n\n\nAgainst\n\nConvex — includes land never used\nSensitive to outliers and sample size\nArea depends on how long you tracked\nNo density information\n\n\n\nReport it for comparability with old studies. Never as your only estimate.",
+    "text": "MCP\nThe smallest convex polygon containing \\(x\\)% of the fixes.\n\n\nPros\n\nTrivial to compute and explain\nComparable with a century of literature\nNo smoothing parameter to argue about\n\n\nCons\n\nConvex, so it includes land never used\nSensitive to outliers and sample size\nArea depends on how long you tracked\nNo density information\n\n\n\nReport it for comparability with old studies. Never as your only estimate.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3627,7 +3627,7 @@
     "href": "classes/class-06/slides.html#kde",
     "title": "Home ranges and space use",
     "section": "KDE",
-    "text": "KDE\nPut a small bump (kernel) on each fix and sum them into a utilisation distribution (Worton 1989).\n\nGives a density: core areas, disjoint patches, used and unused parts\nThe answer is dominated by the bandwidth \\(h\\)\n\n\\(h_\\text{ref}\\) — optimal if the UD were a single bivariate normal; usually over-smooths real, multi-modal ranges\n\\(h_\\text{LSCV}\\) — least-squares cross-validation; often under-smooths into fragments, and frequently fails to converge",
+    "text": "KDE\nPut a small bump (kernel) on each fix and sum them into a utilisation distribution (Worton 1989).\n\nGives a density: core areas, disjoint patches, used and unused parts\nThe answer is dominated by the bandwidth \\(h\\)\n\n\\(h_\\text{ref}\\): optimal if the UD were a single bivariate normal; usually over-smooths real, multi-modal ranges\n\\(h_\\text{LSCV}\\): least-squares cross-validation; often under-smooths into fragments, and frequently fails to converge",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3653,7 +3653,7 @@
     "href": "classes/class-06/slides.html#same-buffalo-two-bandwidths",
     "title": "Home ranges and space use",
     "section": "Same buffalo, two bandwidths",
-    "text": "Same buffalo, two bandwidths\nThe buffalo Cilla, hourly fixes over 5 months, 95% contours:\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\n\n\nA factor of three from one analyst’s choice. Report the bandwidth selector — and check whether LSCV actually converged. adehabitatHR warns you; papers rarely do.",
+    "text": "Same buffalo, two bandwidths\nThe buffalo Cilla, hourly fixes over 5 months, 95% contours:\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\n\n\nA factor of three from one analyst’s choice. Report the bandwidth selector, and check whether LSCV actually converged. adehabitatHR warns you; papers rarely do.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3666,7 +3666,7 @@
     "href": "classes/class-06/slides.html#quiz",
     "title": "Home ranges and space use",
     "section": "Quiz",
-    "text": "Quiz\n\nYou compute a 95% KDE with LSCV and get a range three times smaller than with \\(h_\\text{ref}\\), made of dozens of small islands. kernelUD() printed “the algorithm did not converge”. What do you report?\n\nThe LSCV result — it is data-driven and \\(h_\\text{ref}\\) is known to over-smooth\nThe average of the two\nThat the KDE area is not well determined by these data, and prefer an estimator that accounts for autocorrelation\nThe \\(h_\\text{ref}\\) result, because it converged\n\n\nLSCV fails in a characteristic way on GPS data: with many autocorrelated fixes it chooses a tiny bandwidth that treats every cluster of consecutive fixes as a separate hotspot. A non-converged bandwidth is not a result.\n\\(h_\\text{ref}\\) “converges” only because it is a formula — it assumes a unimodal range and has no way to be wrong in public. Neither is trustworthy here. The disagreement itself is the finding: these data do not pin down a KDE area, which points to the autocorrelation-aware methods on the next slides.",
+    "text": "Quiz\n\nYou compute a 95% KDE with LSCV and get a range three times smaller than with \\(h_\\text{ref}\\), made of dozens of small islands. kernelUD() printed “the algorithm did not converge”. What do you report?\n\nThe LSCV result. It is data-driven and \\(h_\\text{ref}\\) is known to over-smooth\nThe average of the two\nThat the KDE area is not well determined by these data, and prefer an estimator that accounts for autocorrelation\nThe \\(h_\\text{ref}\\) result, because it converged\n\n\nLSCV fails in a characteristic way on GPS data: with many autocorrelated fixes it chooses a tiny bandwidth that treats every cluster of consecutive fixes as a separate hotspot. A non-converged bandwidth is not a result.\n\\(h_\\text{ref}\\) “converges” only because it is a formula. It assumes a unimodal range and has no way to be wrong in public. Neither is trustworthy here. The disagreement itself is the finding: these data do not pin down a KDE area, which points to the autocorrelation-aware methods on the next slides.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3679,7 +3679,7 @@
     "href": "classes/class-06/slides.html#the-problem-classical-kde-has-with-gps",
     "title": "Home ranges and space use",
     "section": "The problem classical KDE has with GPS",
-    "text": "The problem classical KDE has with GPS\nClassical KDE assumes fixes are independent draws from the UD.\n\nHourly GPS fixes are nothing of the sort — the animal was 300 m away an hour ago and will be 300 m away in an hour.\n\nThe effective sample size is far smaller than \\(n\\)\nThe UD comes out too narrow — the range is under-estimated\nCollecting more fixes at a higher rate makes it worse, not better\n\n\nThis is why area estimates from 1990s VHF studies (a few dozen fixes, days apart) and modern GPS studies (thousands, an hour apart) are not comparable.",
+    "text": "The problem classical KDE has with GPS\nClassical KDE assumes fixes are independent draws from the UD.\n\nHourly GPS fixes are nothing of the sort: the animal was 300 m away an hour ago and will be 300 m away in an hour.\n\nThe effective sample size is far smaller than \\(n\\)\nThe UD comes out too narrow and the range is under-estimated\nCollecting more fixes at a higher rate makes it worse, not better\n\n\nThis is why area estimates from 1990s VHF studies (a few dozen fixes, days apart) and modern GPS studies (thousands, an hour apart) are not comparable.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3705,7 +3705,7 @@
     "href": "classes/class-06/slides.html#brownian-bridges-use-the-path",
     "title": "Home ranges and space use",
     "section": "Brownian bridges: use the path",
-    "text": "Brownian bridges: use the path\nHorne et al. (2007): between two consecutive fixes the animal was somewhere on a random bridge connecting them.\n\nThe uncertainty of the bridge grows with the time gap and shrinks near each fix, scaled by a mobility parameter estimated from the data\nUses the order of the fixes, not just their positions\nHandles irregular sampling naturally\nAnswers a specific question: where was the animal during the tracking period? — its occurrence distribution\n\n\nA Brownian bridge maps where the animal went, not where it could go. It shrinks around the observed path, so it is usually the smallest of the estimates — correctly so, for the question it answers.",
+    "text": "Brownian bridges: use the path\nHorne et al. (2007): between two consecutive fixes the animal was somewhere on a random bridge connecting them.\n\nThe uncertainty of the bridge grows with the time gap and shrinks near each fix, scaled by a mobility parameter estimated from the data\nUses the order of the fixes, not just their positions\nHandles irregular sampling naturally\nAnswers a specific question: where was the animal during the tracking period?, its occurrence distribution\n\n\nA Brownian bridge maps where the animal went, not where it could go. It shrinks around the observed path, so it is usually the smallest of the estimates (correctly so, for the question it answers).",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3718,7 +3718,7 @@
     "href": "classes/class-06/slides.html#autocorrelation-is-information",
     "title": "Home ranges and space use",
     "section": "Autocorrelation is information",
-    "text": "Autocorrelation is information\nFleming et al. (2015): stop treating autocorrelation as a nuisance.\n\nFit a continuous-time movement model to the track (ctmm)\nThe model tells you how long the animal takes to cross its range — the range-crossing time \\(\\tau_\\text{position}\\)\nFrom that, the effective sample size: roughly how many times the animal crossed its range during tracking\nWeight the kernel accordingly: AKDE\n\n\nAKDE estimates the range distribution — where the animal would be found in the long run — and gives it a confidence interval. If you track for three range-crossing times, you effectively have three observations, however many fixes you collected.",
+    "text": "Autocorrelation is information\nFleming et al. (2015): stop treating autocorrelation as a nuisance.\n\nFit a continuous-time movement model to the track (ctmm)\nThe model tells you how long the animal takes to cross its range — the range-crossing time \\(\\tau_\\text{position}\\)\nFrom that, the effective sample size: roughly how many times the animal crossed its range during tracking\nWeight the kernel accordingly: AKDE\n\n\nAKDE estimates the range distribution, where the animal would be found in the long run, and gives it a confidence interval. If you track for three range-crossing times, you effectively have three observations, however many fixes you collected.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3731,7 +3731,7 @@
     "href": "classes/class-06/slides.html#where-it-went-where-it-lives",
     "title": "Home ranges and space use",
     "section": "Where it went, where it lives",
-    "text": "Where it went, where it lives\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nCilla again, on the same scale. The bridge hugs the path she travelled; AKDE estimates the range she would use given time, with its confidence interval (dashed).",
+    "text": "Where it went, where it lives\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nCilla again, on the same scale. The bridge hugs the path she traveled; AKDE estimates the range she would use given time, with its confidence interval (dashed).",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3783,7 +3783,7 @@
     "href": "classes/class-06/slides.html#stationarity-and-the-occupation-timescale",
     "title": "Home ranges and space use",
     "section": "Stationarity and the occupation timescale",
-    "text": "Stationarity and the occupation timescale\n\nEvery estimator assumes the UD is stationary over the tracking period: the animal’s space use is not systematically changing\nSeasonal shifts, dispersal and migration all violate it — segment first (Session 4) and estimate one range per stationary period\nThe track must be much longer than the range-crossing time, or the animal has not yet shown you its range\nIn Session 5, a buffalo tracked for 36 days was indistinguishable from a random walker; one tracked for 157 days was clearly confined\n\n\n“Must the time series be stationary?” Yes — over the timescale you summarise. A home range is always a home range for a stated period.",
+    "text": "Stationarity and the occupation timescale\n\nEvery estimator assumes the UD is stationary over the tracking period: the animal’s space use is not systematically changing\nSeasonal shifts, dispersal and migration all violate it. Segment first (Session 4) and estimate one range per stationary period\nThe track must be much longer than the range-crossing time, or the animal has not yet shown you its range\nIn Session 5, a buffalo tracked for 36 days was indistinguishable from a random walker; one tracked for 157 days was clearly confined\n\n\n“Must the time series be stationary?” Yes, over the timescale you summarise. A home range is always a home range for a stated period.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3809,7 +3809,7 @@
     "href": "classes/class-06/slides.html#quiz-2",
     "title": "Home ranges and space use",
     "section": "Quiz",
-    "text": "Quiz\n\nFor one buffalo you get 95% areas of: MCP 274 km², KDE (\\(h_\\text{ref}\\)) 290 km², Brownian bridge 110 km², AKDE 400 km². Which statement is correct?\n\nAKDE is wrong because it disagrees with the others\nThe Brownian bridge is wrong because it is the smallest\nBBMM and AKDE answer different questions — where it went versus where it lives\nThe average, 269 km², is the best estimate\n\n\nThese are the real values for the buffalo Cilla. The Brownian bridge estimates the occurrence distribution — the area around the path actually travelled during tracking — so it hugs the path. AKDE estimates the range distribution — where the animal would be found in the long run — and inflates the area to account for the parts of the range the animal would visit given more time.\nAveraging estimates of different quantities produces a number that answers no question. Choose the estimator from the question, and state the question.",
+    "text": "Quiz\n\nFor one buffalo you get 95% areas of: MCP 274 km², KDE (\\(h_\\text{ref}\\)) 290 km², Brownian bridge 110 km², AKDE 400 km². Which statement is correct?\n\nBBMM and AKDE answer different questions. Where it went versus where it lives\nAKDE is wrong because it disagrees with the others\nThe Brownian bridge is wrong because it is the smallest\nThe average, 269 km², is the best estimate\n\n\nThese are the real values for the buffalo Cilla. The Brownian bridge estimates the occurrence distribution, the area around the path actually travelled during tracking, so it hugs the path. AKDE estimates the range distribution,where the animal would be found in the long run, and inflates the area to account for the parts of the range the animal would visit given more time.\nAveraging estimates of different quantities produces a number that answers no question. Choose the estimator from the question, and state the question.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4873,6 +4873,84 @@
       "Sessions",
       "4 · Quantifying movement",
       "Slides — Path descriptors, behaviour"
+    ]
+  },
+  {
+    "objectID": "classes/class-06/slides.html#what-does-it-mean-that-lscv-converged",
+    "href": "classes/class-06/slides.html#what-does-it-mean-that-lscv-converged",
+    "title": "Home ranges and space use",
+    "section": "What does it mean that LSCV converged?",
+    "text": "What does it mean that LSCV converged?\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nLSCV scores 100 bandwidths (between the dotted lines) and keeps the best. Converged: the best one is a minimum, with worse scores on both sides. Not converged: it sits at the edge, so \\(h\\) is only where the search stopped. Converged does not mean correct: it only says that a minimum was found.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "6 · Home ranges",
+      "Slides — MCP → KDE → BBMM → AKDE"
+    ]
+  },
+  {
+    "objectID": "classes/class-06/slides.html#building-a-variogram-two-simulated-animals",
+    "href": "classes/class-06/slides.html#building-a-variogram-two-simulated-animals",
+    "title": "Home ranges and space use",
+    "section": "Building a variogram: two simulated animals",
+    "text": "Building a variogram: two simulated animals\n\nFigure produced with own R code · simulated data\nSame steps and turns, but the first animal is pulled home. Black lines join positions 5 days apart: their average squared length, over all such pairs, sets one dot on the curve. Repeat for every lag to get the variogram.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "6 · Home ranges",
+      "Slides — MCP → KDE → BBMM → AKDE"
+    ]
+  },
+  {
+    "objectID": "classes/class-06/slides.html#bandwidth-how-far-each-fix-spreads",
+    "href": "classes/class-06/slides.html#bandwidth-how-far-each-fix-spreads",
+    "title": "Home ranges and space use",
+    "section": "Bandwidth: how far each fix spreads",
+    "text": "Bandwidth: how far each fix spreads\n\nFigure produced with own R code · simulated data\nThe bandwidth \\(h\\) is how far each fix spreads (red circle), like the amount of blur on a photo. Too small leaves gaps and fragments; too large adds land the animal never used. Dashed: the true range, 35 km². With real data it is unknown, so \\(h\\) is chosen by a rule, such as \\(h_\\text{ref}\\) or LSCV.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "6 · Home ranges",
+      "Slides — MCP → KDE → BBMM → AKDE"
+    ]
+  },
+  {
+    "objectID": "classes/class-06/slides.html#the-reference-bandwidth-a-formula-not-a-search",
+    "href": "classes/class-06/slides.html#the-reference-bandwidth-a-formula-not-a-search",
+    "title": "Home ranges and space use",
+    "section": "The reference bandwidth: a formula, not a search",
+    "text": "The reference bandwidth: a formula, not a search\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · simulated data\n\\(h_\\text{ref} = \\sigma\\, n^{-1/6}\\) needs only how spread out the fixes are and how many there are1. It works well for one round patch. With two patches, the gap between them inflates \\(\\sigma\\), so \\(h\\) is too large and the estimate fills the gap.\n\\(\\sigma\\) (sigma): the spread of the fixes, i.e. their standard deviation averaged over the x and y coordinates (gold circle). \\(n\\): the number of fixes. \\(n^{-1/6}\\): 1 divided by the sixth root of \\(n\\), so 64 times more fixes halve \\(h\\).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "6 · Home ranges",
+      "Slides — MCP → KDE → BBMM → AKDE"
+    ]
+  },
+  {
+    "objectID": "classes/class-06/slides.html#the-reference-bandwidth-a-simple-formula",
+    "href": "classes/class-06/slides.html#the-reference-bandwidth-a-simple-formula",
+    "title": "Home ranges and space use",
+    "section": "The reference bandwidth: a simple formula",
+    "text": "The reference bandwidth: a simple formula\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · simulated data\n\\(h_\\text{ref} = \\sigma\\, n^{-1/6}\\) needs only how scattered the fixes are and how many there are1. It works well for one round patch. With two patches, the gap between them inflates \\(\\sigma\\), so \\(h\\) is too large and the range swells on all sides.\n\\(\\sigma\\) (sigma): the scatter of the fixes, i.e. the square root of their mean variance in x and y (gold circle, centred on the mean position). \\(n\\): the number of fixes (here 80), assumed independent. \\(n^{-1/6}\\): 1 divided by the sixth root of \\(n\\), so 64 times more fixes halve \\(h\\).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "6 · Home ranges",
+      "Slides — MCP → KDE → BBMM → AKDE"
+    ]
+  },
+  {
+    "objectID": "classes/class-06/slides.html#lscv-let-the-fixes-choose-the-bandwidth",
+    "href": "classes/class-06/slides.html#lscv-let-the-fixes-choose-the-bandwidth",
+    "title": "Home ranges and space use",
+    "section": "LSCV: let the fixes choose the bandwidth",
+    "text": "LSCV: let the fixes choose the bandwidth\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · simulated data\nLeave out each fix in turn and check how well the others predict it, with a penalty for spiky maps. The best (lowest) score gives \\(h_\\text{LSCV}\\)1. If the fixes are independent, the score follows the true error, known here because the data are simulated.\nLSCV: least-squares cross-validation. Too large an \\(h\\) spreads the map too thin to predict the left-out fixes; too small an \\(h\\) makes it spiky. Together they estimate the squared difference from the true distribution (the true error). Matching the true area this closely is partly luck.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "6 · Home ranges",
+      "Slides — MCP → KDE → BBMM → AKDE"
     ]
   }
 ]

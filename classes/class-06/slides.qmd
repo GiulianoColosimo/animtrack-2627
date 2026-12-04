@@ -65,7 +65,7 @@ xl <- range(lim95[1, ], xy[, 1]); yl <- range(lim95[2, ], xy[, 2])
 
 A home range is what a path looks like when **memory** (navigation) and the
 **distribution of resources** (external factors) keep an animal in one place.
-Today: how to estimate it — and when it does not exist.
+Today: how to estimate it, and when it does not exist.
 
 ---
 
@@ -84,7 +84,7 @@ Today: how to estimate it — and when it does not exist.
 
 ::: {.keyidea}
 Today's real learning objective is the comparison: four estimators, one
-animal, four different answers — and a simulated animal whose true answer we
+animal, four different answers and a simulated animal whose true answer we
 know.
 :::
 
@@ -96,14 +96,14 @@ know.
 
 > "That area traversed by the individual in its normal activities of food
 > gathering, mating and caring for young."
-> — Burt (1943)
+> (Burt, 1943)
 
 . . .
 
 - Note what it **excludes**: exploratory forays, migration, dispersal
 - Note what it does **not** say: nothing about probability, nothing about 95%
-- Powell & Mitchell (2012): a home range is the part of its **cognitive map**
-  an animal chooses to keep up to date — our estimators are crude proxies
+- Powell & Mitchell (2012): a home range is the part of the **cognitive map**
+  an animal chooses to keep up to date. Our estimators are crude proxies!
 
 ---
 
@@ -152,16 +152,16 @@ The smallest convex polygon containing $x$% of the fixes.
 
 ::: {.columns}
 ::: {.column width="50%"}
-**For**
+**Pros**
 
 - Trivial to compute and explain
 - Comparable with a century of literature
 - No smoothing parameter to argue about
 :::
 ::: {.column width="50%"}
-**Against**
+**Cons**
 
-- **Convex** — includes land never used
+- Convex, so it includes land never used
 - Sensitive to outliers and sample size
 - Area depends on how long you tracked
 - No density information
@@ -216,9 +216,9 @@ distribution** (Worton 1989).
 
 - Gives a **density**: core areas, disjoint patches, used and unused parts
 - The answer is dominated by the **bandwidth** $h$
-  - $h_\text{ref}$ — optimal if the UD were a single bivariate normal; usually
+  - $h_\text{ref}$: optimal if the UD were a single bivariate normal; usually
     **over-smooths** real, multi-modal ranges
-  - $h_\text{LSCV}$ — least-squares cross-validation; often **under-smooths**
+  - $h_\text{LSCV}$: least-squares cross-validation; often **under-smooths**
     into fragments, and frequently **fails to converge**
 
 ---
@@ -251,6 +251,194 @@ Ten fixes (ticks) in one dimension. Each gets a bump (thin lines); their sum
 
 ---
 
+## Bandwidth: how far each fix spreads
+
+```{r}
+#| label: bandwidth-explained
+#| echo: false
+#| fig-width: 12
+#| fig-height: 4.4
+#| fig-align: center
+true_km2 <- local({
+  # 80 fixes drawn from a known utilisation distribution with two patches (km)
+  centre <- rbind(c(0, 0), c(6, 2.5)); spread <- c(1.1, 0.8); share <- c(0.6, 0.4)
+  set.seed(1)
+  patch <- sample(1:2, 80, replace = TRUE, prob = share)
+  fixes <- t(sapply(patch, function(i) rnorm(2, centre[i, ], spread[i])))
+
+  cell <- 0.1; gx <- seq(-9, 14, by = cell); gy <- seq(-9, 12, by = cell)
+  bump <- function(m, s) outer(dnorm(gx, m[1], s), dnorm(gy, m[2], s))
+  truth <- share[1] * bump(centre[1, ], spread[1]) + share[2] * bump(centre[2, ], spread[2])
+  kde   <- function(h) Reduce(`+`, lapply(1:80, function(i) bump(fixes[i, ], h))) / 80
+  # Density on the edge of the 95% range, and the area inside it
+  edge <- function(z) { v <- sort(z, decreasing = TRUE); v[which(cumsum(v) >= 0.95 * sum(v))[1]] }
+  area <- function(z) sum(z >= edge(z)) * cell^2
+
+  # "About right": the bandwidth whose estimate comes closest to the truth
+  tried <- seq(0.2, 2, by = 0.1)
+  best  <- tried[which.min(sapply(tried, function(h) sum((kde(h) - truth)^2)))]
+
+  par(mfrow = c(1, 3)); par(cex = 1)
+  for (k in 1:3) {
+    h <- best * c(1/3, 1, 2.5)[k]; z <- kde(h)
+    map_par()
+    plot(NA, xlim = c(-4.5, 10), ylim = c(-6.7, 5.8), asp = 1, axes = FALSE, xlab = "", ylab = "",
+         main = sprintf("%s: %.0f km²", c("Too small", "About right", "Too large")[k], area(z)))
+    .filled.contour(gx, gy, z, levels = c(edge(z), 2 * max(z)), col = adjustcolor(teal, 0.35))
+    contour(gx, gy, z, levels = edge(z), add = TRUE, drawlabels = FALSE, col = teal, lwd = 2)
+    contour(gx, gy, truth, levels = edge(truth), add = TRUE, drawlabels = FALSE, lwd = 3, lty = 2)
+    points(fixes, pch = 16, cex = 0.7, col = ink)
+    # A single fix with its bandwidth, to scale
+    symbols(4, -5, circles = h, inches = FALSE, add = TRUE, fg = rust, lwd = 3,
+            bg = adjustcolor(rust, 0.25))
+    points(4, -5, pch = 16, cex = 0.7, col = rust)
+    text(4 + h, -5, sprintf("h = %.1f km", h), pos = 4, cex = 1.4, col = rust)
+  }
+  area(truth)
+})
+```
+
+[Figure produced with own R code · simulated data]{.credit}
+
+The **bandwidth** $h$ is how far each fix spreads (red circle), like the amount of
+blur on a photo. Too small leaves gaps and fragments; too large adds land the
+animal never used. Dashed: the true range, `r round(true_km2)` km². With real
+data it is unknown, so $h$ is chosen by a rule, such as $h_\text{ref}$ or LSCV.
+
+---
+
+## The reference bandwidth: a simple formula
+
+```{r}
+#| label: href-explained
+#| echo: false
+#| fig-width: 12
+#| fig-height: 4.4
+#| fig-align: center
+local({
+  # Simulated fixes (km): one patch, then the two-patch animal of the bandwidth slide
+  centre <- rbind(c(0, 0), c(6, 2.5)); spread <- c(1.1, 0.8)
+  fixes <- function(share) {
+    set.seed(1)
+    patch <- sample(1:2, 80, replace = TRUE, prob = share)
+    t(sapply(patch, function(i) rnorm(2, centre[i, ], spread[i])))
+  }
+  cell <- 0.1; gx <- seq(-9, 14, by = cell); gy <- seq(-9, 12, by = cell)
+  bump <- function(m, s) outer(dnorm(gx, m[1], s), dnorm(gy, m[2], s))
+
+  par(mfrow = c(1, 2))
+  for (one in c(TRUE, FALSE)) {
+    share <- if (one) c(1, 0) else c(0.6, 0.4)
+    f     <- fixes(share)
+    truth <- share[1] * bump(centre[1, ], spread[1]) + share[2] * bump(centre[2, ], spread[2])
+    v     <- sort(truth, decreasing = TRUE); edge <- v[which(cumsum(v) >= 0.95 * sum(v))[1]]
+    ud    <- kernelUD(SpatialPoints(f), h = "href", grid = 300, extent = 1.5)
+    h     <- ud@h$h
+    sigma <- sqrt((var(f[, 1]) + var(f[, 2])) / 2)
+    stopifnot(all.equal(h, sigma * nrow(f)^(-1/6)))       # the formula on the slide
+    area  <- kernel.area(ud, percent = 95, unin = "km", unout = "km2")[[1]]
+    map_par()
+    blank_map(sprintf("%s: %.0f km² (true: %.0f)", if (one) "One patch" else "Two patches",
+                      area, sum(truth >= edge) * cell^2), c(-5, 11), c(-6.2, 5.8))
+    draw_contour(ud, 95, col = adjustcolor(teal, 0.35), border = teal, lwd = 2)
+    contour(gx, gy, truth, levels = edge, add = TRUE, drawlabels = FALSE, lwd = 3, lty = 2)
+    points(f, pch = 16, cex = 0.7, col = ink)
+    # To scale: the scatter of the fixes and the bandwidth it gives
+    symbols(mean(f[, 1]), mean(f[, 2]), circles = sigma, inches = FALSE, add = TRUE, fg = gold, lwd = 5)
+    text(-5, -5, sprintf("scatter σ = %.1f km", sigma), pos = 4, cex = 1.4, col = gold)
+    symbols(5, -5, circles = h, inches = FALSE, add = TRUE, fg = rust, lwd = 3,
+            bg = adjustcolor(rust, 0.25))
+    text(5 + h, -5, sprintf("h = %.1f km", h), pos = 4, cex = 1.4, col = rust)
+  }
+})
+```
+
+[Figure produced with own R code · simulated data]{.credit}
+
+$h_\text{ref} = \sigma\, n^{-1/6}$ needs only how scattered the fixes are and how many
+there are[^href]. It works well for **one round patch**. With **two patches**, the gap
+between them inflates $\sigma$, so $h$ is too large and the range swells on all sides.
+
+[^href]: $\sigma$ (sigma): the scatter of the fixes, i.e. the square root of their mean
+    variance in x and y (gold circle, centred on the mean position). $n$: the number of
+    fixes (here 80), assumed independent. $n^{-1/6}$: 1 divided by the sixth root of $n$,
+    so 64 times more fixes halve $h$.
+
+---
+
+## LSCV: let the fixes choose the bandwidth
+
+```{r}
+#| label: lscv-explained
+#| echo: false
+#| fig-width: 12
+#| fig-height: 4.4
+#| fig-align: center
+local({
+  # The two-patch animal of the last two slides: 80 simulated fixes (km)
+  centre <- rbind(c(0, 0), c(6, 2.5)); spread <- c(1.1, 0.8); share <- c(0.6, 0.4)
+  set.seed(1)
+  patch <- sample(1:2, 80, replace = TRUE, prob = share)
+  f     <- t(sapply(patch, function(i) rnorm(2, centre[i, ], spread[i])))
+  cell  <- 0.1; gx <- seq(-9, 14, by = cell); gy <- seq(-9, 12, by = cell)
+  bump  <- function(m, s) outer(dnorm(gx, m[1], s), dnorm(gy, m[2], s))
+  truth <- share[1] * bump(centre[1, ], spread[1]) + share[2] * bump(centre[2, ], spread[2])
+  v     <- sort(truth, decreasing = TRUE); edge <- v[which(cumsum(v) >= 0.95 * sum(v))[1]]
+
+  ud <- kernelUD(SpatialPoints(f), h = "LSCV", grid = 300, extent = 1.5)
+  h  <- ud@h$h; cv <- ud@h$CV
+  stopifnot(ud@h$convergence)
+  range_map <- function(main, u) {
+    map_par(); blank_map(main, c(-4.5, 10), c(-6.7, 5.8))
+    draw_contour(u, 95, col = adjustcolor(teal, 0.35), border = teal, lwd = 2)
+  }
+  par(mfrow = c(1, 3)); par(cex = 1)
+
+  # 1. The map drawn without one fix
+  out <- which.min(f[, 1])
+  range_map("1. Leave one fix out", kernelUD(SpatialPoints(f[-out, ]), h = h, grid = 300, extent = 1.5))
+  points(f[-out, ], pch = 16, cex = 0.7, col = ink)
+  points(f[out, 1], f[out, 2], pch = 4, cex = 2, lwd = 6)
+  text(-4.5, -5, "Do the other fixes\npredict the cross?", pos = 4, cex = 1.4)
+
+  # 2. The score of every bandwidth, and the true error it stands in for
+  error <- sapply(cv$h, function(b)
+    sum((Reduce(`+`, lapply(1:80, function(i) bump(f[i, ], b))) / 80 - truth)^2) * cell^2)
+  score <- cv$CV + sum(truth^2) * cell^2                  # same zero as the true error
+  slide_par(mar = c(4.6, 3.2, 3.2, 1))
+  plot(cv$h, score, type = "l", lwd = 5, col = teal, yaxt = "n", xlim = c(0, 1.8),
+       ylim = extendrange(c(error, score), f = 0.06), xlab = "Bandwidth h (km)", ylab = "",
+       main = "2. Score each h")
+  mtext("Score (lower is better)", side = 2, line = 1, las = 0, cex = 1.5)
+  lines(cv$h, error, lwd = 4, col = "grey55")
+  best <- which.min(score)
+  points(cv$h[best], score[best], pch = 21, cex = 3, lwd = 4, bg = "white", col = teal)
+  legend("top", c("LSCV score", "true error"), lwd = c(5, 4),
+         col = c(teal, "grey55"), bty = "n", cex = 1.3)
+
+  # 3. The winner
+  range_map(sprintf("3. Best: %.0f km² (true: %.0f)",
+                    kernel.area(ud, 95, unin = "km", unout = "km2")[[1]], sum(truth >= edge) * cell^2), ud)
+  contour(gx, gy, truth, levels = edge, add = TRUE, drawlabels = FALSE, lwd = 3, lty = 2)
+  points(f, pch = 16, cex = 0.7, col = ink)
+  symbols(4, -5, circles = h, inches = FALSE, add = TRUE, fg = rust, lwd = 3, bg = adjustcolor(rust, 0.25))
+  text(4 + h, -5, sprintf("h = %.1f km", h), pos = 4, cex = 1.4, col = rust)
+})
+```
+
+[Figure produced with own R code · simulated data]{.credit}
+
+Leave out each fix in turn and check how well the others predict it, with a penalty
+for spiky maps. The best (lowest) score gives $h_\text{LSCV}$[^lscv]. If the fixes are
+independent, the score follows the true error, known here because the data are simulated.
+
+[^lscv]: LSCV: least-squares cross-validation. Too large an $h$ spreads the map too thin to
+    predict the left-out fixes; too small an $h$ makes it spiky. Together they estimate the
+    squared difference from the true distribution (the true error). Matching the true area
+    this closely is partly luck.
+
+---
+
 ## Same buffalo, two bandwidths
 
 The buffalo Cilla, hourly fixes over 5 months, 95% contours:
@@ -276,10 +464,54 @@ scale_bar(5)
 . . .
 
 ::: {.keyidea}
-A factor of three from one analyst's choice. Report the bandwidth selector —
+A factor of three from one analyst's choice. Report the bandwidth selector,
 and check whether LSCV actually converged. `adehabitatHR` warns you; papers
 rarely do.
 :::
+
+---
+
+## What does it mean that LSCV converged?
+
+```{r}
+#| label: lscv-convergence
+#| echo: false
+#| fig-width: 12
+#| fig-height: 4.4
+#| fig-align: center
+local({
+  # Same buffalo, thinned to the first fix of each day
+  day    <- floor(as.numeric(difftime(cilla$t, cilla$t[1], units = "days")))
+  daily  <- as.matrix(cilla[!duplicated(day), c("x", "y")])
+  kd_day <- suppressWarnings(kernelUD(SpatialPoints(daily), h = "LSCV", grid = 300, extent = 1))
+  stopifnot(kd_day@h$convergence, !kd_lscv@h$convergence)   # the titles below depend on this
+
+  panel <- function(ud, main, col, note, lift) {
+    cv   <- ud@h$CV                                         # bandwidths tried, and their scores
+    cv$h <- cv$h / 1000                                     # m to km
+    best <- which.min(cv$CV)
+    plot(cv$h, cv$CV, type = "l", lwd = 5, col = col, yaxt = "n", main = main,
+         xlim = c(0, max(cv$h)), ylim = extendrange(cv$CV, f = 0.12),
+         xlab = "Bandwidth h (km)", ylab = "")
+    mtext("Score (lower is better)", side = 2, line = 1, las = 0, cex = 1.5)
+    abline(v = range(cv$h), lty = 3, lwd = 3, col = "grey55")
+    points(cv$h[best], cv$CV[best], pch = 21, cex = 3, lwd = 4, bg = "white", col = col)
+    text(cv$h[best], cv$CV[best] + lift * diff(range(cv$CV)), sprintf(note, cv$h[best]),
+         pos = 4, offset = 1.2, cex = 1.4, col = col)
+  }
+  par(mfrow = c(1, 2)); slide_par(mar = c(4.6, 3.2, 3.2, 1))
+  panel(kd_day,  "One fix a day: converged", teal, "lowest score: h = %.2f km", 0.3)
+  panel(kd_lscv, "All hourly fixes: did not converge", rust,
+        "lowest score: h = %.2f km,\nthe smallest value tried", 0.06)
+})
+```
+
+[Figure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)]{.credit}
+
+LSCV scores 100 bandwidths (between the dotted lines) and keeps the best.
+**Converged**: the best one is a minimum, with worse scores on both sides.
+**Not converged**: it sits at the edge, so $h$ is only where the search stopped.
+Converged does not mean correct: it only says that a minimum was found.
 
 ---
 
@@ -290,7 +522,7 @@ You compute a 95% KDE with LSCV and get a range three times smaller than with
 $h_\text{ref}$, made of dozens of small islands. `kernelUD()` printed "the
 algorithm did not converge". What do you report?
 
-- [ ] The LSCV result — it is data-driven and $h_\text{ref}$ is known to over-smooth
+- [ ] The LSCV result. It is data-driven and $h_\text{ref}$ is known to over-smooth
 - [ ] The average of the two
 - [x] That the KDE area is not well determined by these data, and prefer an estimator that accounts for autocorrelation
 - [ ] The $h_\text{ref}$ result, because it converged
@@ -300,7 +532,7 @@ LSCV fails in a characteristic way on GPS data: with many autocorrelated fixes
 it chooses a tiny bandwidth that treats every cluster of consecutive fixes as a
 separate hotspot. A non-converged bandwidth is not a result.
 
-$h_\text{ref}$ "converges" only because it is a formula — it assumes a
+$h_\text{ref}$ "converges" only because it is a formula. It assumes a
 unimodal range and has no way to be wrong in public. Neither is trustworthy
 here. The disagreement itself is the finding: these data do not pin down a
 KDE area, which points to the autocorrelation-aware methods on the next slides.
@@ -317,11 +549,11 @@ Classical KDE assumes fixes are **independent** draws from the UD.
 
 . . .
 
-Hourly GPS fixes are nothing of the sort — the animal was 300 m away an hour
+Hourly GPS fixes are nothing of the sort: the animal was 300 m away an hour
 ago and will be 300 m away in an hour.
 
 - The **effective** sample size is far smaller than $n$
-- The UD comes out **too narrow** — the range is under-estimated
+- The UD comes out **too narrow** and the range is under-estimated
 - Collecting more fixes at a higher rate makes it **worse**, not better
 
 ::: {.keyidea}
@@ -375,12 +607,12 @@ on a random bridge connecting them.
 - Uses the order of the fixes, not just their positions
 - Handles **irregular sampling** naturally
 - Answers a specific question: **where was the animal during the tracking
-  period?** — its *occurrence* distribution
+  period?**, its *occurrence* distribution
 
 ::: {.keyidea}
 A Brownian bridge maps where the animal **went**, not where it **could go**. It
 shrinks around the observed path, so it is usually the smallest of the
-estimates — correctly so, for the question it answers.
+estimates (correctly so, for the question it answers).
 :::
 
 ---
@@ -397,8 +629,8 @@ Fleming et al. (2015): stop treating autocorrelation as a nuisance.
 4. Weight the kernel accordingly: **AKDE**
 
 ::: {.keyidea}
-AKDE estimates the **range** distribution — where the animal would be found in
-the long run — and gives it a **confidence interval**. If you track for three
+AKDE estimates the **range** distribution, where the animal would be found in
+the long run, and gives it a **confidence interval**. If you track for three
 range-crossing times, you effectively have three observations, however many
 fixes you collected.
 :::
@@ -441,7 +673,7 @@ points(xy, pch = 16, cex = 0.25, col = adjustcolor(ink, 0.3))
 
 [Figure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)]{.credit}
 
-Cilla again, on the same scale. The bridge hugs the path she travelled; AKDE
+Cilla again, on the same scale. The bridge hugs the path she traveled; AKDE
 estimates the range she would use given time, with its confidence interval
 (dashed).
 
@@ -464,6 +696,66 @@ two positions $\Delta t$ apart are.
 Look at the variogram **before** estimating any home range. No asymptote, no
 home range.
 :::
+
+---
+
+## Building a variogram: two simulated animals
+
+```{r}
+#| label: simulated-variogram
+#| echo: false
+#| fig-width: 12
+#| fig-height: 4.4
+#| fig-align: center
+local({
+  # Two simulated animals, one step every 20 minutes for 90 days. Same steps and
+  # turns; the only difference is a weak pull towards home (Session 5).
+  day <- 72; n <- 90 * day                                # steps per day, steps in all
+  set.seed(11)
+  stay <- simulate_bcrw(n, goal = c(0, 0), w = 0.2, scale = 150, kappa = 1.5, start = c(0, 0))
+  set.seed(11)
+  roam <- simulate_crw(n, scale = 150, kappa = 1.5)
+
+  # Semi-variance (km²) of all pairs of positions k steps apart, as in ctmm
+  semivar <- function(d, k) {
+    i <- seq_len(nrow(d) - k)
+    mean((d$x[i + k] - d$x[i])^2 + (d$y[i + k] - d$y[i])^2) / 4 / 1e6
+  }
+  gap  <- 5                                               # the lag shown on the maps (days)
+  from <- seq(5, 80, by = 15) * day                       # six example pairs
+  half <- max(sapply(list(stay, roam), function(d) max(diff(range(d$x)), diff(range(d$y))))) / 2
+
+  layout(matrix(1:3, 1), widths = c(1, 1, 1.35)); par(cex = 1)
+  track <- function(d, main, col) {
+    map_par(); cx <- mean(range(d$x)); cy <- mean(range(d$y))
+    plot(d$x, d$y, type = "l", asp = 1, axes = FALSE, xlab = "", ylab = "", main = main,
+         xlim = cx + c(-1, 1) * half, ylim = cy + c(-1, 1) * half, col = adjustcolor(col, 0.45))
+    to <- from + gap * day
+    segments(d$x[from], d$y[from], d$x[to], d$y[to], lwd = 3)
+    points(d$x[c(from, to)], d$y[c(from, to)], pch = 16, cex = 1)
+    scale_bar(10)
+  }
+  track(stay, "Has a home range", teal)
+  track(roam, "No home range", rust)
+
+  lag <- seq(0, 12, by = 0.25)
+  sv  <- sapply(list(stay, roam), function(d) sapply(round(lag * day), function(k) semivar(d, k)))
+  slide_par(mar = c(4.6, 4.6, 3.2, 1), mgp = c(3, 0.8, 0))
+  matplot(lag, sv, type = "l", lty = 1, lwd = 5, col = c(teal, rust), main = "Their variograms",
+          xlab = "Lag (days)", ylab = "Semi-variance (km²)")
+  abline(v = gap, lty = 2, lwd = 2)
+  points(c(gap, gap), sv[lag == gap, ], pch = 16, cex = 2)
+  text(gap - 0.2, par("usr")[4] * 0.93, "5 days apart", adj = 1, cex = 1.4)
+  text(12, sv[length(lag), 1], "levels off", adj = c(1, -0.9), cex = 1.5, col = teal)
+  text(12, sv[length(lag), 2] * 0.55, "keeps rising", adj = 1, cex = 1.5, col = rust)
+})
+```
+
+[Figure produced with own R code · simulated data]{.credit}
+
+Same steps and turns, but the first animal is pulled home. Black lines join
+positions 5 days apart: their average squared length, over all such pairs, sets
+one dot on the curve. Repeat for every lag to get the variogram.
 
 ---
 
@@ -527,7 +819,7 @@ are nomadic; for them, a home range may simply be the wrong concept.
 
 - Every estimator assumes the UD is **stationary** over the tracking period:
   the animal's space use is not systematically changing
-- Seasonal shifts, dispersal and migration all violate it — segment first
+- Seasonal shifts, dispersal and migration all violate it. Segment first
   (Session 4) and estimate one range per stationary period
 - The track must be much longer than the **range-crossing time**, or the
   animal has not yet shown you its range
@@ -535,7 +827,7 @@ are nomadic; for them, a home range may simply be the wrong concept.
   random walker; one tracked for 157 days was clearly confined
 
 ::: {.keyidea}
-"Must the time series be stationary?" Yes — over the timescale you summarise.
+"Must the time series be stationary?" Yes, over the timescale you summarise.
 A home range is always a home range *for a stated period*.
 :::
 
@@ -565,16 +857,16 @@ the variogram, and check that the track is stationary.
 For one buffalo you get 95% areas of: MCP 274 km², KDE ($h_\text{ref}$)
 290 km², Brownian bridge 110 km², AKDE 400 km². Which statement is correct?
 
+- [x] BBMM and AKDE answer different questions. Where it went versus where it lives
 - [ ] AKDE is wrong because it disagrees with the others
 - [ ] The Brownian bridge is wrong because it is the smallest
-- [x] BBMM and AKDE answer different questions — where it went versus where it lives
 - [ ] The average, 269 km², is the best estimate
 
 ::: {.quiz-feedback}
 These are the real values for the buffalo Cilla. The Brownian bridge estimates
-the **occurrence** distribution — the area around the path actually travelled
-during tracking — so it hugs the path. AKDE estimates the **range**
-distribution — where the animal would be found in the long run — and inflates
+the **occurrence** distribution, the area around the path actually travelled
+during tracking, so it hugs the path. AKDE estimates the **range**
+distribution,where the animal would be found in the long run, and inflates
 the area to account for the parts of the range the animal would visit given
 more time.
 
