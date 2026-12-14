@@ -786,7 +786,7 @@ three crossings in a year.
 
 ---
 
-## Quiz
+            ## Quiz
 
 ::: {.quiz}
 A Mongolian gazelle tracked for a year has an estimated range-crossing time of

@@ -331,7 +331,7 @@
     "href": "classes/class-08/exercise.html#task-4-does-time-of-day-drive-switching",
     "title": "Practical 8 — Hidden Markov models",
     "section": "Task 4 — Does time of day drive switching?",
-    "text": "Task 4 — Does time of day drive switching?\nLet the transition probabilities depend on the hour, with a 24-hour cosinor. getPar0() builds starting values for the bigger model from the fitted smaller one.\n\np0 &lt;- getPar0(m2, formula = ~ cosinor(hour, period = 24))\nm2_diel &lt;- fitHMM(prep, nbStates = 2,\n                  dist = list(step = \"gamma\", angle = \"vm\"),\n                  Par0 = p0$Par, beta0 = p0$beta,\n                  formula = ~ cosinor(hour, period = 24))\n\nAIC(m2, m2_diel)\n#&gt;     Model    AIC\n#&gt; 1 m2_diel 151951\n#&gt; 2      m2 152031\n\nYour turn\n4a. Plot the probability of being in the moving state across the day.\n\n\n\n\n\n\nNoteSolution\n\n\n\n\n\n\ndiel &lt;- stationary(m2_diel, covs = data.frame(hour = 0:23))[[1]]\ndiel_df &lt;- data.frame(hour = 0:23, p_moving = diel[, 2])\nround(diel_df$p_moving[c(1, 6, 12, 16, 19, 24)], 2)   # 00, 05, 11, 15, 18, 23 h\n#&gt; [1] 0.76 0.69 0.80 0.86 0.86 0.78\n\nggplot(diel_df, aes(hour, p_moving)) +\n  geom_line(colour = \"#c1440e\", linewidth = 1) + geom_point(colour = \"#c1440e\") +\n  scale_x_continuous(breaks = seq(0, 24, 3)) +\n  labs(x = \"Local hour\", y = \"Stationary P(moving)\",\n       title = \"Buffalo move most in the afternoon\") +\n  theme_minimal()\n\n\n\n\n\n\n\nThe diel model is strongly preferred by AIC. The buffalo are least likely to be moving before dawn and most likely in the late afternoon and evening. The covariate acts on the switching between states: the steps within each state have not changed, only how much time is spent in each.\nThis is the bridge between Sessions 3 and 8: any covariate you can attach to a fix — time of day, NDVI, distance to water — can drive the transitions.",
+    "text": "Task 4 — Does time of day drive switching?\nLet the transition probabilities depend on the hour, with a 24-hour cosinor. getPar0() builds starting values for the bigger model from the fitted smaller one.\n\np0 &lt;- getPar0(m2, formula = ~ cosinor(hour, period = 24))\nm2_diel &lt;- fitHMM(prep, nbStates = 2,\n                  dist = list(step = \"gamma\", angle = \"vm\"),\n                  Par0 = p0$Par, beta0 = p0$beta,\n                  formula = ~ cosinor(hour, period = 24))\n\nAIC(m2, m2_diel)\n#&gt;     Model    AIC\n#&gt; 1 m2_diel 151951\n#&gt; 2      m2 152031\n\nYour turn\n4a. Plot the probability of being in the moving state across the day.\n\n\n\n\n\n\nNoteSolution\n\n\n\n\n\n\ndiel &lt;- stationary(m2_diel, covs = data.frame(hour = 0:23))[[1]]\ndiel_df &lt;- data.frame(hour = 0:23, p_moving = diel[, 2])\nround(diel_df$p_moving[c(1, 6, 12, 16, 19, 24)], 2)   # 00, 05, 11, 15, 18, 23 h\n#&gt; [1] 0.76 0.69 0.80 0.86 0.86 0.78\n\nggplot(diel_df, aes(hour, p_moving)) +\n  geom_line(colour = \"#c1440e\", linewidth = 1) + geom_point(colour = \"#c1440e\") +\n  scale_x_continuous(breaks = seq(0, 24, 3)) +\n  labs(x = \"Local hour\", y = \"Stationary P(moving)\",\n       title = \"Buffalo move most in the afternoon\") +\n  theme_minimal()\n\n\n\n\n\n\n\nThe diel model is strongly preferred by AIC. The buffalo are least likely to be moving before dawn and most likely in the late afternoon and evening. The covariate acts only on the switching between states: by construction, the steps within each state are the same at every hour, and only the time spent in each changes. The slides show that this misses most of the afternoon peak in step length.\nThis is the bridge between Sessions 3 and 8: any covariate you can attach to a fix — time of day, NDVI, distance to water — can drive the transitions.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3926,7 +3926,7 @@
     "href": "classes/class-07/slides.html#quiz",
     "title": "Habitat selection on the move",
     "section": "Quiz",
-    "text": "Quiz\n\nTwo studies of the same wolf population reach opposite conclusions about selection for roads. Study A used available points drawn from the whole national park; study B drew them from within each wolf’s home range. Who is right?\n\nStudy A — a larger availability domain is more objective\nStudy B — home ranges are the only biologically meaningful domain\nBoth, and they answer different questions\nNeither; the analysis is invalid without known absences\n\n\nStudy A asks a second-order question: given the whole park, do wolves put their home ranges in areas with more or fewer roads? Study B asks a third-order question: within the home range a wolf has already chosen, does it approach or avoid roads?\nThese routinely give opposite answers, and the pattern is common and interpretable: wolves may settle in road-poor parts of the park (avoidance at 2nd order) while using road verges and tracks as travel routes once there (selection at 3rd order).\nNeither study is wrong. Both are incomplete if they do not state the order and the availability domain — which is why that belongs in the abstract, not buried in the methods.",
+    "text": "Quiz\n\nTwo studies of the same wolf population reach opposite conclusions about selection for roads. Study A used available points drawn from the whole national park; study B drew them from within each wolf’s home range. Who is right?\n\nStudy A — a larger availability domain is more objective\nStudy B — home ranges are the only biologically meaningful domain\nBoth, and they answer different questions\nNeither; the analysis is invalid without known absences\n\n\nStudy A asks a second-order question: where in the park do wolves settle? Study B asks a third-order one: within its home range, does a wolf approach roads? Wolves may settle far from roads (avoidance) and still travel along them once there (selection). Always state the order and the availability domain.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3939,7 +3939,7 @@
     "href": "classes/class-07/slides.html#usedavailable-usedunused-matched",
     "title": "Habitat selection on the move",
     "section": "Used–available, used–unused, matched",
-    "text": "Used–available, used–unused, matched\n\n\n\n\n\n\n\n\n\nDesign\nCompares\nEstimates\nModel\n\n\n\n\nUsed–available (RSF)\nfixes vs random points in a domain\nrelative selection\nlogistic, weighted\n\n\nUsed–unused (RSPF)\nsites used vs sites known to be unused\nabsolute probability of use\nlogistic\n\n\nMatched steps (SSF)\neach step vs steps available from the same point\nrelative selection, conditional on movement\nconditional logistic\n\n\n\n\n\nAbsolute probabilities need genuine absences — sites surveyed and known to be unused (Lele & Keim 2006 discuss when an RSPF is estimable). Telemetry almost never provides them, which is why almost every tracking study fits an RSF or an SSF and reports relative selection.",
+    "text": "Used–available, used–unused, matched\n\n\n\n\n\n\n\n\n\nDesign\nCompares\nEstimates\nModel\n\n\n\n\nUsed–available (RSF)\nfixes vs random points in a domain\nrelative selection\nlogistic, weighted\n\n\nUsed–unused (RSPF)\nsites used vs sites known to be unused\nabsolute probability of use\nlogistic\n\n\nMatched steps (SSF)\neach step vs steps available from the same point\nrelative selection, conditional on movement\nconditional logistic\n\n\n\n\n\nAbsolute probabilities need genuine absences (sites surveyed and known to be unused) or strong assumptions about the shape of the model (Lele & Keim 2006). Telemetry almost never provides absences, so almost every tracking study fits an RSF or an SSF and reports relative selection.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3965,7 +3965,7 @@
     "href": "classes/class-07/slides.html#the-rsf",
     "title": "Habitat selection on the move",
     "section": "The RSF",
-    "text": "The RSF\n\\[w(\\mathbf{x}) = \\exp(\\beta_1 x_1 + \\beta_2 x_2 + \\cdots + \\beta_k x_k)\\]\n\\(w(\\mathbf{x})\\) is the relative probability of use, proportional to the true probability by an unknown constant.\n\nFitted with logistic regression on used (1) vs available (0) points\nThere is no intercept you can interpret — it absorbs the arbitrary number of available points you drew\nOnly relative statements are licensed: “twice as likely as”, never “40% probability of use”",
+    "text": "The RSF\n\\[w(\\mathbf{x}) = \\exp(\\beta_1 x_1 + \\beta_2 x_2 + \\cdots + \\beta_k x_k)\\]\n\\(w(\\mathbf{x})\\) is the relative probability of use, proportional to the true probability by an unknown constant1.\n\nFitted with logistic regression on used (1) vs available (0) points\nThere is no intercept you can interpret — it absorbs the arbitrary number of available points you drew\nOnly relative statements are licensed: “twice as likely as”, never “40% probability of use”\n\n\\(\\mathbf{x}\\): the habitat values of a place, \\(x_1, x_2, \\dots, x_k\\) (elevation, NDVI and so on); \\(k\\): how many there are. \\(w(\\mathbf{x})\\): how strongly such a place is selected. \\(\\beta_1, \\dots, \\beta_k\\) (beta): selection coefficients; positive means selected, negative avoided. \\(\\exp(\\dots)\\): \\(e\\) (2.718) raised to the power in brackets.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3978,7 +3978,7 @@
     "href": "classes/class-07/slides.html#usedavailable-is-not-casecontrol",
     "title": "Habitat selection on the move",
     "section": "Used–available is not case–control",
-    "text": "Used–available is not case–control\n\n“Available” points are not known absences. The animal may well have used them; you just did not observe it\nFormally, the used–available design fits an inhomogeneous Poisson point process, and logistic regression is a computational device for it\nThis is why the infinitely weighted logistic regression trick works: give available points a huge weight and the logistic coefficients converge to the correct point-process coefficients\n\nd$w &lt;- ifelse(d$case_, 1, 5000)\nglm(case_ ~ elevation + grassland, data = d,\n    family = binomial(), weights = d$w)",
+    "text": "Used–available is not case–control\n\n“Available” points are not known absences. The animal may well have used them; you just did not observe it\nFormally, it fits the model of the last slide, called an inhomogeneous Poisson point process; logistic regression is a computational device for it\nThis is why the infinitely weighted logistic regression trick works: give available points a huge weight and the logistic coefficients converge to the correct point-process coefficients\n\nd$w &lt;- ifelse(d$case_, 1, 5000)\nglm(case_ ~ elevation + grassland, data = d,\n    family = binomial(), weights = d$w)",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3991,7 +3991,7 @@
     "href": "classes/class-07/slides.html#quiz-1",
     "title": "Habitat selection on the move",
     "section": "Quiz",
-    "text": "Quiz\n\nYour RSF gives \\(\\hat\\beta = 0.69\\) for a standardised NDVI covariate. What can you correctly say?\n\nThere is a 69% probability the animal uses high-NDVI areas\nA one-SD increase in NDVI roughly doubles the relative probability of use\nNDVI explains 69% of the variation in use\nThe animal uses high-NDVI areas 69% of the time\n\n\nRSF coefficients are on the log scale, so the effect is multiplicative: \\(e^{0.69} \\approx 2\\). A one-standard-deviation increase in NDVI doubles the relative probability of use, holding the other covariates fixed.\n“Relative” is doing essential work in that sentence. The RSF is proportional to the probability of use by an unknown constant — the intercept depends entirely on how many available points you happened to draw — so absolute probabilities are not available to you.\nStandardising covariates before fitting is what makes “one SD” meaningful and lets you compare effect sizes across covariates measured in different units.",
+    "text": "Quiz\n\nYour RSF gives a coefficient of 0.69 for a standardised NDVI covariate. What can you correctly say?\n\nThere is a 69% probability the animal uses high-NDVI areas\nA one-SD increase in NDVI roughly doubles the relative probability of use\nNDVI explains 69% of the variation in use\nThe animal uses high-NDVI areas 69% of the time\n\n\nRSF coefficients are on the log scale, so the effect is multiplicative: \\(e^{0.69} \\approx 2\\)1. A one-standard-deviation (SD) increase in NDVI doubles the relative probability of use, holding the other covariates fixed. Absolute probabilities are not available: the intercept depends on how many available points you happened to draw.\n\n\n\\(e^{0.69}\\): 2.718 raised to the power 0.69. \\(\\approx\\): “approximately equal to”.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4017,7 +4017,7 @@
     "href": "classes/class-07/slides.html#do-the-coefficients-stabilise",
     "title": "Habitat selection on the move",
     "section": "Do the coefficients stabilise?",
-    "text": "Do the coefficients stabilise?\n\nFigure produced with own R code · data: fisher Lupe, LaPoint et al. (2013), via amt\nLupe’s forest coefficient and 95% CI, refitted with more and more available points. The estimate settles by about ten per fix; the interval hardly narrows, because the information is in the 774 used fixes.",
+    "text": "Do the coefficients stabilise?\n\nFigure produced with own R code · data: fisher Lupe, LaPoint et al. (2013), via amt\nLupe’s forest coefficient and 95% CI, refitted with more and more available points. The estimate settles by about ten per fix; the interval hardly narrows, because only 3 of the 774 used fixes are outside forest.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4043,7 +4043,7 @@
     "href": "classes/class-07/slides.html#the-design",
     "title": "Habitat selection on the move",
     "section": "The design",
-    "text": "The design\nFor each observed step:\n\nTake the starting point \\(\\mathbf{x}_{t}\\)\nDraw \\(k\\) control steps from the animal’s own distributions of step length and turning angle\nThat gives one stratum: 1 used step + \\(k\\) available steps, all from the same starting point at the same time\nCompare them with conditional logistic regression\n\nBecause the comparison is within a stratum, everything constant at that moment — time of day, season, the animal’s internal state, its identity — cancels out. That is a remarkably clean piece of control.",
+    "text": "The design\nFor each observed step:\n\nTake the starting point \\(\\mathbf{x}_{t}\\)\nDraw \\(k\\) control steps from the animal’s own distributions of step length and turning angle\nThat gives one stratum: 1 used step + \\(k\\) available steps, all from the same starting point at the same time1\nCompare them with conditional logistic regression\n\nBecause the comparison is within a stratum, everything constant at that moment — time of day, season, the animal’s internal state, its identity — cancels out. That is a remarkably clean piece of control.\n\\(\\mathbf{x}_t\\): the animal’s position at time \\(t\\). \\(k\\): the number of control steps drawn for each observed step.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4069,7 +4069,7 @@
     "href": "classes/class-07/slides.html#conditional-logistic-regression",
     "title": "Habitat selection on the move",
     "section": "Conditional logistic regression",
-    "text": "Conditional logistic regression\n\\[\nP(\\text{step } j \\text{ chosen}) =\n\\frac{\\exp(\\boldsymbol{\\beta}^{\\top}\\mathbf{x}_j)}\n{\\sum_{i \\in \\text{stratum}} \\exp(\\boldsymbol{\\beta}^{\\top}\\mathbf{x}_i)}\n\\]\n\nIdentical machinery to a Cox proportional hazards model — which is why survival::clogit() and amt::fit_issf() both go through coxph()\nEach stratum contributes only the contrast between the used step and its controls\nNo intercept. Again, only relative statements\n\nfit_issf(case_ ~ elevation_end + sl_ + log(sl_) +\n                 strata(step_id_),\n         data = d)",
+    "text": "Conditional logistic regression\n\\[\nP(\\text{step } j \\text{ chosen}) =\n\\frac{\\exp(\\boldsymbol{\\beta}^{\\top}\\mathbf{x}_j)}\n{\\sum_{i \\in \\text{stratum}} \\exp(\\boldsymbol{\\beta}^{\\top}\\mathbf{x}_i)}\n\\]\n\nIdentical machinery to a Cox proportional hazards model — which is why survival::clogit() and amt::fit_issf() both go through coxph()\nEach stratum contributes only the contrast between the used step and its controls\nNo intercept. Again, only relative statements1\n\nfit_issf(case_ ~ elevation_end + strata(step_id_), data = d)\n\\(P\\): probability. \\(j\\): one step of the stratum; \\(i\\): each of its steps in turn. \\(\\mathbf{x}_j\\): habitat values of step \\(j\\). \\(\\boldsymbol{\\beta}^{\\top}\\mathbf{x}_j\\): each value times its coefficient, added up. \\(\\exp(\\dots)\\): 2.718 to the power in brackets. \\(\\sum\\): the sum over the stratum, which stands in for the integral of the last slide; the controls are drawn from \\(\\phi\\).",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4082,7 +4082,7 @@
     "href": "classes/class-07/slides.html#fortin-et-al.-2005",
     "title": "Habitat selection on the move",
     "section": "Fortin et al. (2005)",
-    "text": "Fortin et al. (2005)\nThe paper that made SSFs standard: elk in Yellowstone after wolves returned.\n\nEach observed step compared with control steps drawn from the elk’s own step-length and turning-angle distributions\nElk avoided aspen stands in areas with high wolf density\nThe effect changed where elk browsed, and so which aspen could regenerate — a behavioural route to a trophic cascade\n\n\nThe SSF made it possible to ask how predators change fine-scale movement decisions, not just where prey live.",
+    "text": "Fortin et al. (2005)\nThe paper that made SSFs standard: elk in Yellowstone after wolves returned.\n\nEach observed step compared with control steps drawn from the step lengths and turning angles of the collared elk\nElk avoided aspen stands in areas with high wolf density\nThe effect changed where elk browsed, and so which aspen could regenerate — a behavioural route to a trophic cascade\n\n\nThe SSF made it possible to ask how predators change fine-scale movement decisions, not just where prey live.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4095,7 +4095,7 @@
     "href": "classes/class-07/slides.html#quiz-2",
     "title": "Habitat selection on the move",
     "section": "Quiz",
-    "text": "Quiz\n\nWhy does a step selection function include strata(step_id_)?\n\nTo account for repeated measures on the same animal\nBecause each used step is compared only with the control steps drawn from its own starting point and time\nTo weight the available points correctly\nIt is optional; it only speeds up fitting\n\n\nThe stratum is the design. Each observed step is matched to the controls generated from the same location at the same moment, and the likelihood only ever compares within that matched set.\nThis is what makes availability local and time-specific — and it means anything constant within the stratum (hour of day, season, weather, the animal’s identity and internal state) is automatically controlled for, without you having to model it.\nIndividual-level repeated measures are a separate issue, handled by fitting per animal or by a mixed conditional model (Muff et al. 2020). Dropping strata() does not merely change the standard errors — it fits an entirely different, and wrong, model.",
+    "text": "Quiz\n\nWhy does a step selection function include strata(step_id_)?\n\nBecause each used step is compared only with the control steps drawn from its own starting point and time\nTo account for repeated measures on the same animal\nTo weight the available points correctly\nIt is optional; it only speeds up fitting\n\n\nThe stratum is the design: each observed step is compared only with controls from the same place and time. Whatever is constant within it (hour, season, the animal itself) is controlled for automatically. Having several animals is a separate issue: fit one model per animal, or a mixed model (Muff et al. 2020).",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4121,7 +4121,7 @@
     "href": "classes/class-07/slides.html#how-issa-does-it",
     "title": "Habitat selection on the move",
     "section": "How iSSA does it",
-    "text": "How iSSA does it\nInclude the movement variables as covariates in the conditional model:\n\nsl_ and log(sl_) — together these correct the gamma step-length distribution used to generate the controls\ncos(ta_) — corrects the von Mises turning-angle concentration\nThe fitted coefficients on these terms tell you how the realised movement kernel differs from the tentative one you sampled from\n\nfit_issf(case_ ~ elevation_end + grassland_end +\n                 sl_ + log(sl_) + cos(ta_) +\n                 strata(step_id_), data = d)",
+    "text": "How iSSA does it\nInclude the movement variables as covariates in the conditional model:\n\nsl_ and log(sl_) — together these correct the gamma step-length distribution used to generate the controls\ncos(ta_) — corrects the von Mises turning-angle concentration1\nThe fitted coefficients on these terms tell you how the realised movement kernel differs from the tentative one you sampled from\n\nfit_issf(case_ ~ elevation_end + grassland_end +\n                 sl_ + log(sl_) + cos(ta_) +\n                 strata(step_id_), data = d)\nsl_: step length. log(sl_): its natural logarithm. ta_: turning angle; its cosine is 1 when the animal goes straight on and −1 when it turns back. Gamma and von Mises: the distributions of Session 5.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4134,7 +4134,7 @@
     "href": "classes/class-07/slides.html#reading-the-movement-coefficients",
     "title": "Habitat selection on the move",
     "section": "Reading the movement coefficients",
-    "text": "Reading the movement coefficients\nIf controls were drawn from a gamma with shape \\(k\\) and scale \\(\\theta\\):\n\n\n\n\n\n\n\nTerm\nEffect on the realised kernel\n\n\n\n\n\\(\\beta_{\\log(sl)}\\)\nadjusts shape: \\(k_{\\text{real}} = k + \\beta_{\\log(sl)}\\)\n\n\n\\(\\beta_{sl}\\)\nadjusts scale: \\(1/\\theta_{\\text{real}} = 1/\\theta - \\beta_{sl}\\)\n\n\n\\(\\beta_{\\cos(ta)}\\)\nadjusts concentration: \\(\\kappa_{\\text{real}} = \\kappa + \\beta_{\\cos(ta)}\\)\n\n\n\n\n\nA positive \\(\\beta_{\\cos(ta)}\\) means the animal moves more directionally than your tentative distribution assumed. amt::update_gamma() and update_vonmises() do this arithmetic for you — use them rather than doing it by hand.",
+    "text": "Reading the movement coefficients\nIf controls were drawn from a gamma with shape \\(k\\) and scale \\(\\theta\\)1:\n\n\n\n\n\n\n\nTerm\nEffect on the realised kernel\n\n\n\n\n\\(\\beta_{\\log(sl)}\\)\nadjusts shape: \\(k_{\\text{real}} = k + \\beta_{\\log(sl)}\\)\n\n\n\\(\\beta_{sl}\\)\nadjusts scale: \\(1/\\theta_{\\text{real}} = 1/\\theta - \\beta_{sl}\\)\n\n\n\\(\\beta_{\\cos(ta)}\\)\nadjusts concentration: \\(\\kappa_{\\text{real}} = \\kappa + \\beta_{\\cos(ta)}\\)\n\n\n\n\n\nA positive \\(\\beta_{\\cos(ta)}\\) means the animal moves more directionally than your tentative distribution assumed. amt::update_gamma() and update_vonmises() do this arithmetic for you — use them rather than doing it by hand.\n\n\n\\(k\\), \\(\\theta\\) (theta): shape and scale of the gamma step lengths; their product is the mean step. \\(\\kappa\\) (kappa): concentration of the turning angles; higher means straighter. “real”: the realised value, after the correction. \\(\\beta_{sl}\\), \\(\\beta_{\\log(sl)}\\), \\(\\beta_{\\cos(ta)}\\): coefficients of step length, its logarithm and the cosine of the turning angle.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4173,7 +4173,7 @@
     "href": "classes/class-07/slides.html#quiz-3",
     "title": "Habitat selection on the move",
     "section": "Quiz",
-    "text": "Quiz\n\nIn an iSSA you find a positive coefficient on sl_:forest_start. What does it mean?\n\nThe animal selects forest\nThe animal takes longer steps when starting from forest — it moves through forest faster\nForest patches are larger than other patches\nSteps ending in forest are longer\n\n\nAn interaction with sl_ modifies the movement kernel, not the selection term, and _start means the covariate is measured at the step’s origin. So this says: given that the animal is in forest, its steps are longer.\nEcologically that usually means the animal is transiting, not using, the forest — it crosses quickly rather than lingering.\nNote how this can coexist with positive selection for forest (forest_end &gt; 0): an animal may head into forest and then move through it rapidly. Separating “where does it go” from “how does it move once there” is exactly what iSSA buys you, and it is invisible to an RSF.",
+    "text": "Quiz\n\nIn an iSSA you find a positive coefficient on sl_:forest_start. What does it mean?\n\nThe animal selects forest\nForest patches are larger than other patches\nSteps ending in forest are longer\nThe animal takes longer steps when starting from forest — it moves through forest faster\n\n\nAn interaction with sl_ changes the movement kernel, and _start is the habitat where the step begins: from forest, steps are longer. The animal is probably crossing the forest rather than using it. It can still select forest (forest_end &gt; 0): where it goes and how it moves are separate questions.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4199,7 +4199,7 @@
     "href": "classes/class-07/slides.html#a-redistribution-kernel-built",
     "title": "Habitat selection on the move",
     "section": "A redistribution kernel, built",
-    "text": "A redistribution kernel, built\n\nFigure produced with own R code · simulated data\nThe simulated animal of today’s practical (β = 1.5) in a 1.8 km window. Square: where it is; arrow: its last step. Movement says how far and which way; selection tilts the kernel towards better habitat.",
+    "text": "A redistribution kernel, built\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · simulated data\nThe simulated animal of today’s practical (β = 1.5) in a 1.8 km window. Square: where it is; arrow: its last step. Movement says how far and which way; selection tilts the kernel towards better habitat1.\n\\(\\beta\\) (beta): the strength of selection for habitat. ×: the two maps are multiplied cell by cell. The result is the top half of the step selection function.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4212,7 +4212,7 @@
     "href": "classes/class-07/slides.html#relative-selection-strength",
     "title": "Habitat selection on the move",
     "section": "Relative selection strength",
-    "text": "Relative selection strength\nThe natural effect size for an SSF (Avgar et al. 2017; Fieberg et al. 2021):\n\\[\\text{RSS}(x_1, x_2) = \\exp\\big(\\beta\\,(x_1 - x_2)\\big)\\]\n\n“How many times more likely is the animal to take a step ending at \\(x_1\\) rather than \\(x_2\\), given both were equally reachable?”\nFor a binary habitat, RSS = \\(e^{\\beta}\\)\nFor a continuous covariate, RSS depends on the difference you pick — report it for a biologically meaningful one",
+    "text": "Relative selection strength\nThe natural effect size for an SSF (Avgar et al. 2017; Fieberg et al. 2021):\n\\[\\text{RSS}(x_1, x_2) = \\exp\\big(\\beta\\,(x_1 - x_2)\\big)\\]\n\n“How many times more likely is the animal to take a step ending at \\(x_1\\) rather than \\(x_2\\), given both were equally reachable?”\nFor a binary habitat, RSS = \\(e^{\\beta}\\)\nFor a continuous covariate, RSS depends on the difference you pick — report it for a biologically meaningful one1\n\nRSS: relative selection strength. \\(x_1\\), \\(x_2\\): the habitat values at the ends of two possible steps. \\(\\beta\\) (beta): the selection coefficient. \\(\\exp(\\dots)\\) and \\(e^{\\dots}\\): 2.718 raised to that power.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4225,7 +4225,7 @@
     "href": "classes/class-07/slides.html#practical-decisions",
     "title": "Habitat selection on the move",
     "section": "Practical decisions",
-    "text": "Practical decisions\n\nHow many control steps? 10 is a common default; check that coefficients stabilise as you increase it, exactly as for RSF availability\nSampling interval. All steps in the analysis must share one duration. Resample first (Session 3)\nWhere to measure covariates. At the end point, along the step, or averaged over it? Measuring along the step is more defensible for barriers such as roads and rivers\nZero-length steps break the gamma distribution — amt warns and replaces them",
+    "text": "Practical decisions\n\nHow many control steps? 10 is a common default, but 100 or more are safer (next slide)\nSampling interval. All steps in the analysis must share one duration. Resample first (Session 3)\nWhere to measure covariates. At the end point, along the step, or averaged over it? Measuring along the step is more defensible for barriers such as roads and rivers\nCorrelated covariates. Low ground is close to water (correlation 0.77 for Cilla): keep only the more relevant one\nZero-length steps break the gamma distribution — amt warns and replaces them",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4238,7 +4238,7 @@
     "href": "classes/class-07/slides.html#multiple-animals-again",
     "title": "Habitat selection on the move",
     "section": "Multiple animals, again",
-    "text": "Multiple animals, again\n\nTwo-stage: fit each animal, then summarise the coefficients. Simple, transparent, and adequate for small samples\nMixed conditional models: Muff et al. (2020) show how to fit these in glmmTMB with random slopes and a fixed large variance on the stratum intercepts\nA random intercept alone is not enough — it does not let individuals differ in selection, which is usually the biology you care about",
+    "text": "Multiple animals, again\n\nTwo-stage: fit each animal, then summarise the coefficients. Simple, transparent, and fine if each animal has many steps\nMixed conditional models: Muff et al. (2020) show how to fit these in glmmTMB with random slopes and a fixed large variance on the stratum intercepts\nA random intercept alone is not enough — it does not let individuals differ in selection, which is usually the biology you care about",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4251,7 +4251,7 @@
     "href": "classes/class-07/slides.html#validation",
     "title": "Habitat selection on the move",
     "section": "Validation",
-    "text": "Validation\n\nUsed–habitat calibration plots (Fieberg et al. 2018)\nWithhold whole individuals, or whole time blocks — never random steps, because autocorrelation leaks the answer into the test set\nSimulate from the fitted model and compare the simulated space use with the observed. If your model cannot regenerate something resembling the real track, it has not captured the process\n\namt::simulate_path(...)   # redistribution kernel from the fitted iSSA",
+    "text": "Validation\n\nUsed–habitat calibration plots (Fieberg et al. 2018)\nWithhold whole individuals, or whole time blocks — never random steps, because autocorrelation leaks the answer into the test set\nCheck the residuals for autocorrelation: it makes confidence intervals too narrow (Forester et al. 2009)\nSimulate from the fitted model and compare the simulated space use with the observed. If your model cannot regenerate something resembling the real track, it has not captured the process\n\namt::simulate_path(...)   # redistribution kernel from the fitted iSSA",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4264,7 +4264,7 @@
     "href": "classes/class-07/slides.html#quiz-4",
     "title": "Habitat selection on the move",
     "section": "Quiz",
-    "text": "Quiz\n\nYou fit an iSSA with 10 control steps per stratum, then refit with 100. The coefficients barely move but all the standard errors halve. What do you report?\n\nThe 100-control model — smaller standard errors are better\nEither set of coefficients, but do not treat the smaller SEs as stronger evidence about the animal\nThe 10-control model, because 100 is overfitting\nNeither; the discrepancy means the model is misspecified\n\n\nStable coefficients are exactly what you want to see — it means 10 controls already characterised availability well, and that is the check worth reporting.\nThe shrinking standard errors are the same trap as with RSF availability. Control steps describe what was available, which you can sample as finely as you like. More of them sharpen your description of availability; they do not constitute additional observations of the animal’s choices. Your real sample size is the number of steps — and, for population inference, the number of animals.\nReport the effect sizes, state how many controls you used, and show that the estimates were stable with respect to that choice.",
+    "text": "Quiz\n\nYou fit an iSSA with 10 control steps per stratum, then refit with 100. The coefficients barely move, and the standard errors shrink by only a few percent. What does this tell you?\n\nUse 1,000 controls: the standard errors will keep shrinking\nThe model is wrong, because ten times more data should help more\nAvailability is already well described. Only more steps, or more animals, would add information\nThe model with 100 controls is overfitted\n\n\nControl steps describe what was available, which you can sample as finely as you like. They are not extra observations of the animal’s choices. Your real sample size is the number of steps and, for conclusions about a population, the number of animals.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4277,7 +4277,7 @@
     "href": "classes/class-07/slides.html#rsf-or-ssf",
     "title": "Habitat selection on the move",
     "section": "RSF or SSF?",
-    "text": "RSF or SSF?\n\n\n\n\n\n\n\n\n\nRSF\nSSF / iSSA\n\n\n\n\nAvailability\nWhole domain, fixed\nLocal, moves with the animal\n\n\nOrder\nUsually 2nd or 3rd\nEffectively 3rd, step-scale\n\n\nNeeds regular sampling\nNo\nYes\n\n\nModels movement\nNo\nYes\n\n\nTime-varying covariates\nAwkward\nNatural\n\n\nBest for\nBroad-scale range placement\nFine-scale decisions, corridors, barriers\n\n\n\n\n\nIf your data are regularly sampled and you care about how the animal moves through the landscape, use iSSA. If your sampling is sparse or irregular, and your question is about broad-scale range placement, an RSF is the honest choice.",
+    "text": "RSF or SSF?\n\n\n\n\n\n\n\n\n\nRSF\nSSF / iSSA\n\n\n\n\nAvailability\nWhole domain, fixed\nLocal, moves with the animal\n\n\nOrder\nUsually 2nd or 3rd\nEffectively 3rd, step-scale\n\n\nNeeds regular sampling\nNo\nYes\n\n\nModels movement\nNo\nYes\n\n\nTime-varying covariates\nAwkward\nNatural\n\n\nCoefficients describe\nLong-term use\nThe next step, so the values differ\n\n\nCilla’s data are worth\n19 independent fixes\n1,162 steps: narrower intervals\n\n\nBest for\nBroad-scale range placement\nFine-scale decisions, corridors, barriers\n\n\n\n\n\nIf your data are regularly sampled and you care about how the animal moves through the landscape, use iSSA. If your sampling is sparse or irregular, and your question is about broad-scale range placement, an RSF is the honest choice.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4303,7 +4303,7 @@
     "href": "classes/class-07/slides.html#recap",
     "title": "Habitat selection on the move",
     "section": "Recap",
-    "text": "Recap\n\nSelection = use relative to availability; state the order and the domain\nRSF: used vs available; RSPF needs real absences; SSF: each step vs its own alternatives\nstrata(step_id_) is the design, not a detail\niSSA estimates movement and selection together; _end covariates select, _start covariates modify movement\nA fitted iSSA is a generative model: it can simulate\n\nBefore Session 8\n\nMcClintock et al. (2020), Uncovering ecological state dynamics with hidden Markov models, Ecology Letters 23:1878 — sections 1–3\nMake sure library(momentuHMM) loads, and prepare a 3–5 minute mini-project pitch",
+    "text": "Recap\n\nSelection = use relative to availability; state the order and the domain\nRSF: used vs available; RSPF needs real absences; SSF: each step vs its own alternatives\nstrata(step_id_) is the design, not a detail\niSSA estimates movement and selection together; _end covariates select, _start covariates modify movement\nA fitted iSSA is a generative model: it can simulate\nFixes are not independent choices: weight them in an RSF, space them out in an SSF\n\nBefore Session 8\n\nMcClintock et al. (2020), Uncovering ecological state dynamics with hidden Markov models, Ecology Letters 23:1878 — sections 1–3\nMake sure library(momentuHMM) loads, and prepare a 3–5 minute mini-project pitch",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4342,7 +4342,7 @@
     "href": "classes/class-08/slides.html#where-we-are-going",
     "title": "Hidden Markov models and synthesis",
     "section": "Where we are going",
-    "text": "Where we are going\n\n\nHMM structure: hidden states and state-dependent observations\nWhy HMMs beat thresholds: uncertainty, persistence, covariates\nWhat goes wrong: sampling, the number of states, naming the states\nA tour of the frontier\nSynthesis — and your mini-project pitches (last 20 minutes)",
+    "text": "Where we are going\n\n\nHMM structure: hidden states, transitions, and how the model is fitted\nWhy HMMs beat thresholds: uncertainty, persistence, covariates\nWhat goes wrong: the assumptions, the time step, the number of states, naming the states, checking the model\nA tour of the frontier\nSynthesis — and your mini-project pitches (last 20 minutes)",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4355,7 +4355,7 @@
     "href": "classes/class-08/slides.html#the-generative-story",
     "title": "Hidden Markov models and synthesis",
     "section": "The generative story",
-    "text": "The generative story\nImagine the animal has a hidden label at each time step — say “encamped” or “travelling”.\n\nAt each step the animal is in one of \\(N\\) states, \\(S_t\\)\nThe state evolves as a Markov chain: \\(P(S_t \\mid S_{t-1})\\) — where you go next depends only on where you are now\nGiven the state, the observations are drawn from state-specific distributions: step length ~ gamma(\\(\\mu_i\\), \\(\\sigma_i\\)), turning angle ~ von Mises(\\(\\mu_i\\), \\(\\kappa_i\\))\nYou never see \\(S_t\\). You see only the steps\n\n\nThe model asks: what sequence of hidden states, and what state-specific distributions, would make the observed steps most likely?",
+    "text": "The generative story\nImagine the animal has a hidden label at each time step — say “encamped” or “moving”.\n\nAt each step the animal is in one of \\(K\\) states, \\(S_t\\)\nThe state evolves as a Markov chain: \\(P(S_t \\mid S_{t-1})\\) — where you go next depends only on where you are now\nGiven the state, the observations are drawn from state-specific distributions: step length ~ gamma(\\(\\mu_i\\), \\(\\sigma_i\\)), turning angle ~ von Mises(0, \\(\\kappa_i\\))1\nYou never see \\(S_t\\). You see only the steps\n\n\nThe model asks: which state-specific distributions and switching probabilities make the observed steps most likely, adding up over every possible sequence of hidden states? Only then do we ask which state the animal was probably in at each step (decoding).\n\n\\(K\\): the number of states. \\(S_t\\): the state at time \\(t\\); \\(i\\): one of the states. \\(P(S_t \\mid S_{t-1})\\): the probability of the state now, given (\\(\\mid\\)) the state one step before. ~: “is drawn from”. \\(\\mu_i\\), \\(\\sigma_i\\) (mu, sigma): mean and standard deviation of step length in state \\(i\\). In von Mises(0, \\(\\kappa_i\\)), 0 is the mean turning angle (straight on) and \\(\\kappa_i\\) (kappa) the concentration; a larger \\(\\kappa_i\\) means a straighter path.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4368,7 +4368,7 @@
     "href": "classes/class-08/slides.html#the-story-simulated",
     "title": "Hidden Markov models and synthesis",
     "section": "The story, simulated",
-    "text": "The story, simulated\n\nFigure produced with own R code · simulated data\nTeal: an encamped state, short steps and random turns. Red: a travelling state, long and directed. The HMM sees only the path and has to work out the colours.",
+    "text": "The story, simulated\n\nFigure produced with own R code · simulated data\nTeal: an encamped state, short steps and random turns. Red: a moving state, long and directed. The HMM sees only the path and has to work out the colours.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4381,7 +4381,7 @@
     "href": "classes/class-08/slides.html#what-you-get-out",
     "title": "Hidden Markov models and synthesis",
     "section": "What you get out",
-    "text": "What you get out\n\nState-dependent parameters — e.g. state 1: mean step 40 m, turning angles ~uniform; state 2: mean step 600 m, angles concentrated at 0\nTransition probability matrix \\(\\Gamma\\) — and from it the expected dwell time in each state, \\(1/(1-\\gamma_{ii})\\)\nThe most likely state sequence (Viterbi) — one label per step\nState probabilities per step — the honest version, with uncertainty\n\nm &lt;- momentuHMM::fitHMM(data, nbStates = 2,\n        dist = list(step = \"gamma\", angle = \"vm\"),\n        Par0 = list(step  = c(20, 400, 20, 400),   # means, then sds\n                    angle = c(0.5, 2)))            # concentrations\nviterbi(m)",
+    "text": "What you get out\n\nState-dependent parameters — e.g. state 1: mean step 40 m, turning angles nearly uniform; state 2: mean step 600 m, angles concentrated at 0\nTransition probability matrix \\(\\Gamma\\) — and from it the expected dwell time in each state, \\(1/(1-\\gamma_{ii})\\)1\nThe most likely state sequence (Viterbi) — one label per step\nState probabilities per step — the honest version, with uncertainty\n\nm &lt;- momentuHMM::fitHMM(data, nbStates = 2,\n        dist = list(step = \"gamma\", angle = \"vm\"),\n        Par0 = list(step  = c(20, 400, 20, 400,    # means, then sds\n                              0.01, 0.001),        # zero-masses\n                    angle = c(0.5, 2)))            # concentrations\nviterbi(m)\n\\(\\Gamma\\) (capital gamma): the transition matrix. \\(\\gamma_{ii}\\): the probability of staying in state \\(i\\) from one step to the next. \\(1/(1-\\gamma_{ii})\\): the expected number of steps in a row in state \\(i\\).",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4407,7 +4407,7 @@
     "href": "classes/class-08/slides.html#why-the-markov-part-matters",
     "title": "Hidden Markov models and synthesis",
     "section": "Why the Markov part matters",
-    "text": "Why the Markov part matters\nA clustering method looks at each step in isolation. An HMM knows that behaviour persists: an animal that was resting is probably still resting.\n\nThis borrows strength across time and produces far less “flickering” between states\nThe transition matrix is itself biology: how long does a foraging bout last?\nTransitions can depend on covariates: is the animal more likely to start travelling when NDVI is low?\n\nfitHMM(data, nbStates = 2, ..., formula = ~ ndvi + cosinor(hour, period = 24))\nThat formula is the bridge between Session 3’s environmental annotation and this one.",
+    "text": "Why the Markov part matters\nA clustering method looks at each step in isolation. An HMM knows that behaviour persists: an animal that was resting is probably still resting.\n\nThis borrows strength across time, so the labels flicker less (next slide)\nThe transition matrix is itself biology: how long does a foraging bout last?\nTransitions can depend on covariates: is the animal more likely to start travelling when NDVI is low?\n\nfitHMM(data, nbStates = 2, ..., formula = ~ ndvi + cosinor(hour, period = 24))\nThat formula is the bridge between Session 3’s environmental annotation and this one.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4420,7 +4420,7 @@
     "href": "classes/class-08/slides.html#flicker-versus-persistence",
     "title": "Hidden Markov models and synthesis",
     "section": "Flicker versus persistence",
-    "text": "Flicker versus persistence\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nThe same steps labelled two ways: a fixed threshold (dashed line) switches 35 times; the HMM, which knows that behaviour persists, 27 times.",
+    "text": "Flicker versus persistence\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nThe same steps labelled two ways: a fixed threshold (dashed line) switches 35 times; the HMM, which knows that behaviour persists, 27 times. The encamped state is short-lived (stay 0.55, slide 9), so short encamped bouts remain.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4433,7 +4433,7 @@
     "href": "classes/class-08/slides.html#quiz",
     "title": "Hidden Markov models and synthesis",
     "section": "Quiz",
-    "text": "Quiz\n\nAn HMM fitted to hourly buffalo data returns two states: state 1 with mean step 45 m, state 2 with mean step 780 m. The diagonal of the transition matrix is 0.93 and 0.86. What is the expected dwell time in state 2?\n\n0.86 hours\nAbout 7 hours\n14 hours\nCannot be determined from the transition matrix alone\n\n\nFor a Markov chain the expected number of consecutive steps in state \\(i\\) is \\(1/(1-\\gamma_{ii})\\). Here \\(1/(1-0.86) \\approx 7.1\\) steps, and since steps are hourly, about 7 hours.\nState 1 gives \\(1/(1-0.93) \\approx 14\\) steps, i.e. ~14 hours — plausibly the resting/ruminating state.\nNote two things. First, the dwell time depends on the sampling interval: the same animal sampled every 2 hours would give a different \\(\\gamma_{ii}\\) but a similar dwell time in hours. Second, this is a real, checkable prediction — if the model says foraging bouts last 7 hours and you know from direct observation they last 45 minutes, the model is telling you your states are not what you think.",
+    "text": "Quiz\n\nOn slide 9, Cilla and Toni (hourly fixes) have stay probabilities 0.55 (encamped) and 0.87 (moving). What is the expected dwell time in the encamped state?\n\n0.55 hours\nAbout 2 hours\nAbout 8 hours\nCannot be determined from the transition matrix alone\n\n\nFor a Markov chain the expected number of consecutive steps in state \\(i\\) is \\(1/(1-\\gamma_{ii})\\)1. Here \\(1/(1-0.55) \\approx 2.2\\) steps of one hour: about 2 hours. The moving state gives about 8 hours. A 2-hour encamped state is a pause, not a night’s rest.\nThe dwell time depends on the sampling interval: sampled every 2 hours, the same animal misses its short bouts and seems to stay longer in each state (section 3). It is also a checkable prediction: if you know from observation how long a behaviour lasts, compare it with this number.\n\n\n\\(\\gamma_{ii}\\): the probability of staying in state \\(i\\) from one hour to the next (0.55 for the encamped state). \\(\\approx\\): approximately equal to.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4446,7 +4446,7 @@
     "href": "classes/class-08/slides.html#three-things-a-threshold-cannot-do",
     "title": "Hidden Markov models and synthesis",
     "section": "Three things a threshold cannot do",
-    "text": "Three things a threshold cannot do\n\nQuantify uncertainty — an HMM gives every step a probability of being in each state, not a hard label. Steps near the boundary are honestly ambiguous\nUse persistence — behaviour lasts; the transition matrix lets neighbouring steps inform each other, so a single slow step in the middle of a journey is not labelled “resting”\nExplain switching — covariates on the transition probabilities ask when and where animals change behaviour\n\n\nIn Session 4 the buffalo’s hourly speeds had no valley to cut at. That is exactly the situation an HMM was built for.",
+    "text": "Three things a threshold cannot do\n\nQuantify uncertainty — an HMM gives every step a probability of being in each state, not a hard label. Steps near the boundary are honestly ambiguous\nUse persistence — behaviour lasts; the transition matrix lets neighbouring steps inform each other, so one slow step during a long journey is less likely to be labelled “resting”\nExplain switching — covariates on the transition probabilities ask when and where animals change behaviour\n\n\nIn Session 4 the buffalo’s hourly speeds had no valley to cut at. That is exactly the situation an HMM was built for.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4459,7 +4459,7 @@
     "href": "classes/class-08/slides.html#a-diel-rhythm-estimated",
     "title": "Hidden Markov models and synthesis",
     "section": "A diel rhythm, estimated",
-    "text": "A diel rhythm, estimated\nFor two Kruger buffalo, a 2-state HMM with a daily cosinor on the transitions (hourly fixes, local time):\n\n\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\n\n\n\n\nLocal time\nP(moving)\n\n\n\n\n05:00\n~0.69\n\n\n11:00\n~0.80\n\n\n15:00–18:00\n~0.86\n\n\n23:00\n~0.78\n\n\n\n\n\n\nThe covariate is on the switching, not on the step lengths: the buffalo do not walk differently in the afternoon, they are more likely to be walking. You fit this model in today’s practical.",
+    "text": "A diel rhythm, estimated\nFor two Kruger buffalo, a 2-state HMM with a daily cosinor on the transitions (hourly fixes, local time):\n\n\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\n\n\n\n\nLocal time\nP(moving)\n\n\n\n\n05:00\nabout 0.69\n\n\n11:00\nabout 0.80\n\n\n15:00–18:00\nabout 0.86\n\n\n23:00\nabout 0.78\n\n\n\n\n\n\nThe covariate is on the switching, not on the step lengths: the model assumes the buffalo walk the same way all day, and are only more likely to be walking in the afternoon. The slide Simulate, then compare checks that assumption. You fit this model in today’s practical.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4472,7 +4472,7 @@
     "href": "classes/class-08/slides.html#problem-1-irregular-sampling",
     "title": "Hidden Markov models and synthesis",
     "section": "Problem 1 — irregular sampling",
-    "text": "Problem 1 — irregular sampling\nHMMs as normally fitted assume a constant time step.\n\nFeed them irregular data and the step-length distribution mixes intervals; the model interprets a long gap as fast movement\n“Solutions” that are not solutions: interpolating to a regular grid invents data and biases the state distributions\nReal solutions: resample and accept the data loss (Session 3); or use a continuous-time model (ctmm, momentuHMM with crawlWrap)\n\n\nThis is why the bat dataset cannot be given an HMM: 165 bursts with a median of 4 fixes cannot inform a transition matrix (Session 3).",
+    "text": "Problem 1 — irregular sampling\nHMMs as normally fitted assume a constant time step.\n\nFeed them irregular data and the step-length distribution mixes intervals; the model interprets a long gap as fast movement\n“Solutions” that are not solutions: interpolating to a regular grid invents data and biases the state distributions\nReal solutions: resample and accept the data loss, splitting the track at each gap into bursts, one ID per burst (Session 3, today’s practical); short gaps can instead stay in the data as NA rows. Or fit a state-space model and run the HMM on several plausible regular tracks, then combine them (crawlWrap, MIfitHMM: McClintock 2017)\n\n\nThis is why the bat dataset cannot be given an HMM: 165 bursts with a median of 4 fixes cannot inform a transition matrix (Session 3).",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4485,7 +4485,7 @@
     "href": "classes/class-08/slides.html#problem-2-how-many-states",
     "title": "Hidden Markov models and synthesis",
     "section": "Problem 2 — how many states?",
-    "text": "Problem 2 — how many states?\n\nAIC and BIC almost always prefer more states. They are answering “which model fits best”, not “which states are real behaviours”\nWith enough data, 4 and 5 states will beat 2 and 3 every time\nExtra states often capture outliers, or the shape of the step-length distribution, not behaviour\n\n\nChoose the number of states from biology and the question, then check the fit. Pseudo-residuals and state-dependent distribution plots tell you far more than a table of AICs. Two or three states are almost always enough for what a tracking dataset can actually resolve.",
+    "text": "Problem 2 — how many states?\n\nIn real data, AIC and BIC often prefer more states: the model is wrong in other ways (daily rhythm, autocorrelation, differences between animals), and each extra state soaks up some of that misfit. They answer “which model fits best”, not “which states are real behaviours”\nWith enough data, 4 and 5 states will usually beat 2 and 3\nExtra states often capture outliers, or the shape of the step-length distribution, not behaviour\n\n\nChoose the number of states from biology and the question, then check the fit. Pseudo-residuals and state-dependent distribution plots tell you far more than a table of AICs. Two or three states are almost always enough for what a tracking dataset can actually resolve.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4498,7 +4498,7 @@
     "href": "classes/class-08/slides.html#quiz-1",
     "title": "Hidden Markov models and synthesis",
     "section": "Quiz",
-    "text": "Quiz\n\nYou fit 2-, 3-, 4- and 5-state HMMs. AIC decreases every time. Which do you report?\n\nThe 5-state model — lowest AIC\nThe simplest model whose states are biologically interpretable and whose residuals are acceptable\nAlways 2 states, for comparability\nAverage the predictions across all four\n\n\nAIC will keep improving because extra states always fit the shape of the data better — they mop up outliers and the tails of the step-length distribution. That is a statement about the flexibility of mixture models, not about the animal’s ethogram.\nThe defensible procedure: decide how many behavioural modes your data could plausibly resolve given the sampling interval, fit that model, and then check it — pseudo-residuals, state-dependent densities against the data, and dwell times against what you know about the species.\nIf a 4-state model gives you two states with nearly identical parameters, that is the model telling you it has run out of behaviour to find. Report the simpler one, and say why.",
+    "text": "Quiz\n\nYou fit 2-, 3-, 4- and 5-state HMMs. AIC decreases every time. Which do you report?\n\nThe 5-state model — lowest AIC\nThe simplest model whose states are biologically interpretable and whose residuals are acceptable\nAlways 2 states, for comparability\nAverage the predictions across all four\n\n\nAIC keeps improving because the 2-state model misses structure in the data, and each extra state absorbs some of it: outliers, the tails of the step-length distribution, the daily rhythm. That is not a count of behaviours.\nDecide how many behavioural modes your data could resolve at this sampling interval, fit that model, then check it: pseudo-residuals, densities against the data, dwell times against what you know. If two states have nearly identical parameters, the model has run out of behaviour to find.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4524,7 +4524,7 @@
     "href": "classes/class-08/slides.html#quiz-2",
     "title": "Hidden Markov models and synthesis",
     "section": "Quiz",
-    "text": "Quiz\n\nYour 2-state HMM gives state 1 a mean step of 15 m with near-uniform turning angles. You want to call it “foraging”. What is the minimum you need?\n\nNothing — short steps with random turns is the standard definition of foraging\nExternal evidence, because resting, sheltering and a dead animal all produce the same signature\nA lower AIC than the 3-state model\nA larger sample of animals\n\n\nThe model returns state 1, not foraging. Short steps with unstructured turning angles are consistent with foraging — and equally with resting, ruminating, sheltering from heat, a collar that fell off, and an animal that has died. At 15 m, a good part of the apparent movement is GPS error.\nTo turn the label into a measurement you need something outside the trajectory: accelerometer or activity data, direct observation, known diel patterns, or a validation subset with ground-truthed behaviour.\nWhere you have none, the honest write-up describes states by their parameters — “a low-displacement state (mean step 15 m, dwell time ~14 h)” — and discusses the plausible behaviours without asserting one.",
+    "text": "Quiz\n\nYour 2-state HMM gives state 1 a mean step of 15 m with near-uniform turning angles. You want to call it “foraging”. What is the minimum you need?\n\nNothing — short steps with random turns is the standard definition of foraging\nExternal evidence, because resting, sheltering and a dead animal all produce the same signature\nA lower AIC than the 3-state model\nA larger sample of animals\n\n\nThe model returns state 1, not foraging. Short steps with random turns also fit resting, ruminating, sheltering from heat, a dropped collar or a dead animal; at 15 m, much of the movement is GPS error.\nYou need evidence from outside the track: accelerometers, direct observation, known daily patterns. Without it, describe the state by its parameters: “a low-displacement state (mean step 15 m)”.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4550,7 +4550,7 @@
     "href": "classes/class-08/slides.html#what-checking-looks-like",
     "title": "Hidden Markov models and synthesis",
     "section": "What checking looks like",
-    "text": "What checking looks like\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nThe two-state buffalo model. Points on the line mean the model describes the data; the bent tails of the step residuals say two states do not capture the full range of step lengths.",
+    "text": "What checking looks like\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nThe two-state buffalo model. Each pseudo-residual is \\(\\Phi^{-1}\\big(F(z_t)\\big)\\)1. Points on the line mean the model describes the data; the bent tails of the step residuals say two states do not capture the full range of step lengths.\n\\(z_t\\): the observation at time \\(t\\). \\(F(z_t)\\): the probability, under the fitted model and given the observations before it (\\(z_1, \\dots, z_{t-1}\\)), of a value at most as large as \\(z_t\\). \\(\\Phi^{-1}\\) (inverse phi): turns that probability into a standard normal value. If the model is right, the pseudo-residuals are standard normal and independent.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4951,6 +4951,396 @@
       "Sessions",
       "6 · Home ranges",
       "Slides — MCP → KDE → BBMM → AKDE"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#selection-along-a-gradient",
+    "href": "classes/class-07/slides.html#selection-along-a-gradient",
+    "title": "Habitat selection on the move",
+    "section": "Selection along a gradient",
+    "text": "Selection along a gradient\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank); habitat layers and analysis after Reineking, AniMove 2024\nThe buffalo Cilla uses land at 200 to 260 m more than its availability predicts, and avoids higher ground. The ratio is proportional to selection: \\(u(x) / a(x) \\propto w(x)\\)1.\n\\(x\\): elevation. \\(u(x)\\): share of Cilla’s fixes at elevation \\(x\\). \\(a(x)\\): share of the land around her at that elevation. \\(w(x)\\): the selection function (blue curve, an RSF with elevation and elevation squared). \\(\\propto\\): “proportional to”.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#what-an-rsf-models-points-on-a-map",
+    "href": "classes/class-07/slides.html#what-an-rsf-models-points-on-a-map",
+    "title": "Habitat selection on the move",
+    "section": "What an RSF models: points on a map",
+    "text": "What an RSF models: points on a map\n\\[p(s) = \\frac{\\lambda(s)}{\\int_A \\lambda(S)\\,dS}, \\qquad\n\\lambda(s) = \\exp\\big(\\beta_1 h_1(s) + \\cdots + \\beta_k h_k(s)\\big)\\]\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · simulated data\nGood habitat attracts more fixes. An RSF works backwards, from the fixes to \\(\\beta\\). Here it finds \\(\\beta\\) = 1.51; the simulation used 1.51.\n\\(s\\): a place on the map. \\(p(s)\\): probability density of a fix there. \\(\\lambda(s)\\) (lambda): how attractive it is, the \\(w\\) of the last slide. \\(h_1 \\dots h_k\\): its habitat values; \\(\\beta_1 \\dots \\beta_k\\) (beta): their coefficients. \\(\\exp(\\dots)\\): 2.718 to the power in brackets. \\(\\int_A \\dots dS\\): the total over all places \\(S\\) in the study area \\(A\\).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#put-the-home-range-into-the-model",
+    "href": "classes/class-07/slides.html#put-the-home-range-into-the-model",
+    "title": "Habitat selection on the move",
+    "section": "Put the home range into the model",
+    "text": "Put the home range into the model\n\\[\\lambda(s) = \\exp\\Big(\\sum_i \\beta_i h_i(s)\\Big) \\times\n\\exp\\Big(\\!-\\frac{(x - \\mu_x)^2 + (y - \\mu_y)^2}{2\\sigma^2}\\Big)\\]\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank); habitat layers and analysis after Reineking, AniMove 2024\nThere is good habitat (dark) far away too, but Cilla (black) has a home. With that in the model, the result depends less on where you draw the study area1.\n\\(\\lambda(s)\\) (lambda): how much place \\(s\\) is used. \\(\\sum_i\\): sum over all habitat variables \\(i\\); \\(\\beta_i\\), \\(h_i(s)\\): coefficient and value of each. \\(x, y\\): coordinates of \\(s\\). \\(\\mu_x, \\mu_y\\) (mu): centre of the home range. \\(\\sigma\\) (sigma): its spread (standard deviation), here 4.6 km. \\(\\exp(\\dots)\\): 2.718 to the power in brackets. \\(\\times\\): multiplied, place by place.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#fixes-are-not-3528-choices",
+    "href": "classes/class-07/slides.html#fixes-are-not-3528-choices",
+    "title": "Habitat selection on the move",
+    "section": "3,528 fixes are not 3,528 choices",
+    "text": "3,528 fixes are not 3,528 choices\n\\[\\ell(\\beta) = \\sum_{i=1}^{n} w_i \\log \\lambda(s_i) \\;-\\; N \\log \\int_A \\lambda(S)\\,dS,\n\\qquad \\sum_{i=1}^{n} w_i = N\\]\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank); habitat layers and analysis after Reineking, AniMove 2024\nAn hour later Cilla is still nearby, so her fixes repeat each other. They are worth about 19 independent ones (Session 6). Weighted accordingly, both 95% confidence intervals (lines) include zero1.\n\\(\\ell(\\beta)\\): log-likelihood, how well the coefficients \\(\\beta\\) explain the fixes. \\(\\sum\\): sum over the \\(n\\) fixes. \\(s_i\\): place of fix \\(i\\); \\(w_i\\): its weight. \\(N\\): effective number of fixes. \\(\\log\\): natural logarithm. \\(\\lambda\\) (lambda): how much a place is used; \\(\\int_A \\dots dS\\): its total over all places \\(S\\) in the study area \\(A\\). Done by ctmm::rsf.fit().",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#the-step-selection-function",
+    "href": "classes/class-07/slides.html#the-step-selection-function",
+    "title": "Habitat selection on the move",
+    "section": "The step selection function",
+    "text": "The step selection function\n\\[p(s_{t+1}) = \\frac{w(s_{t+1}) \\;\\phi(s_{t+1} \\mid s_t, s_{t-1})}\n{\\int w(S)\\;\\phi(S \\mid s_t, s_{t-1})\\,dS}\\]\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · simulated data, after Forester et al. (2009)\nWhere will the animal (square) go next? Darker red: more likely. Darker blue: better habitat. The stronger the selection \\(\\beta\\), the more the habitat reshapes the movement1.\n\\(s_{t-1}, s_t, s_{t+1}\\): previous, current, next position. \\(p\\): probability density of the next. \\(w\\): selection function, here 2.718 to the power \\(\\beta \\times \\text{habitat}\\); \\(\\beta\\) (beta): selection coefficient. \\(\\phi\\) (phi): movement kernel, where it would go if habitat did not matter; \\(\\mid\\): “given”. \\(\\int \\dots dS\\): total over every reachable place \\(S\\).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#selection-changes-through-the-day",
+    "href": "classes/class-07/slides.html#selection-changes-through-the-day",
+    "title": "Habitat selection on the move",
+    "section": "Selection changes through the day",
+    "text": "Selection changes through the day\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank); habitat layers and analysis after Reineking, AniMove 2024\nFrom 05:00 to 17:00 Cilla clearly prefers low ground; for the rest of the day it is unclear. A single coefficient hides this. She also rests twice a day1.\n\\(\\beta\\) (beta): selection coefficient per 50 m of elevation, estimated separately for each 3-hour period, with its 95% confidence interval. Below 0: lower ground is selected. An SSF does not count staying nearby as a choice, so its intervals are narrower than the RSF’s.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#can-the-model-make-a-buffalo",
+    "href": "classes/class-07/slides.html#can-the-model-make-a-buffalo",
+    "title": "Habitat selection on the move",
+    "section": "Can the model make a buffalo?",
+    "text": "Can the model make a buffalo?\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank); habitat layers and analysis after Reineking, AniMove 2024\nBlack: Cilla. Red: simulated from her fitted SSF (right: crossing forbidden). Blue: river. She crossed it in 2 of 1,162 steps; chance alone predicts about 33. The home range enters as \\(\\beta_x x + \\beta_y y + \\beta_r (x^2 + y^2)\\)1.\n\\(x, y\\): coordinates of the end of the step, in km from the centre of Cilla’s fixes. \\(x^2 + y^2\\): squared distance from that centre. \\(\\beta_x, \\beta_y, \\beta_r\\): their coefficients; a negative \\(\\beta_r\\) pulls the animal back. Chance: how often the control steps crossed.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#what-it-is-for-where-to-build-a-crossing",
+    "href": "classes/class-07/slides.html#what-it-is-for-where-to-build-a-crossing",
+    "title": "Habitat selection on the move",
+    "section": "What it is for: where to build a crossing",
+    "text": "What it is for: where to build a crossing\n\nFigure produced with own R code · simulated data (25 of the 300 tracks drawn; dark blue: better habitat)\n26% of the crossings fall in one kilometre (red): build the underpass there. Colchero et al. (2011) did this for jaguars along a road in the Mayan Forest. Females would cross in only a few places, so the crossing was proposed where both sexes were likely to cross.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#how-many-control-steps",
+    "href": "classes/class-07/slides.html#how-many-control-steps",
+    "title": "Habitat selection on the move",
+    "section": "How many control steps?",
+    "text": "How many control steps?\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · simulated data: one animal, 400 steps\nWith few controls, the answer depends on which ones you happened to draw. With 100 or more it is stable, though a little off the truth by chance: only more steps can reduce that1.\n\\(\\beta\\) (beta): the strength of habitat selection, set to 1.5 in the simulation. The control steps approximate the integral in the step selection function. Reineking (AniMove 2024) recommends at least 200.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#which-time-step",
+    "href": "classes/class-07/slides.html#which-time-step",
+    "title": "Habitat selection on the move",
+    "section": "Which time step?",
+    "text": "Which time step?\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank); habitat layers and analysis after Reineking, AniMove 2024\nAn SSF assumes that each step is independent of the speed of the last one. Cilla’s memory of it fades as \\(e^{-\\Delta t / \\tau_v}\\), so 3-hour steps are long enough1. Longer steps give a slightly weaker coefficient: report the duration.\n\\(\\Delta t\\) (delta t): time between two fixes. \\(\\tau_v\\) (tau): time for the memory of velocity to fall to 37%, here 49 minutes. Rule of thumb: at most 5% left. \\(e\\): 2.718. \\(\\beta\\): selection coefficient per 50 m of elevation, with its 95% interval.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#six-buffalo-six-answers",
+    "href": "classes/class-07/slides.html#six-buffalo-six-answers",
+    "title": "Habitat selection on the move",
+    "section": "Six buffalo, six answers",
+    "text": "Six buffalo, six answers\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank); habitat layers and analysis after Reineking, AniMove 2024\nOne SSF per animal, then the mean of the six (two-stage). Four buffalo avoid high ground; for two it is unclear. Draw all control steps from the same distributions, or the movement coefficients cannot be compared1.\n\\(\\beta\\) (beta): selection coefficient, with its 95% confidence interval. Above 0: selected; below 0: avoided. NDVI: greenness of the vegetation, from satellites (Session 2).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#what-an-ssf-can-and-cannot-do",
+    "href": "classes/class-07/slides.html#what-an-ssf-can-and-cannot-do",
+    "title": "Habitat selection on the move",
+    "section": "What an SSF can and cannot do",
+    "text": "What an SSF can and cannot do\n\n\nPros\n\nEstimates selection and movement together\nSimulates tracks, even in future landscapes\nTakes in much biology: time of day, home ranges, barriers, migration\nStandard software: amt, survival, glmmTMB\n\n\nCons\n\nOne fixed time step, and the answer depends on it\nAnimals jump from fix to fix: what lies between is ignored\nNo hidden behavioural states (that is Session 8)\nLong-term range maps need long simulations\n\n\n\nSelection depends on context: how much of a habitat there is, and how many other animals use it. A coefficient from one place may not hold in another (Fieberg et al. 2021).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#where-to-read-more",
+    "href": "classes/class-07/slides.html#where-to-read-more",
+    "title": "Habitat selection on the move",
+    "section": "Where to read more",
+    "text": "Where to read more\n\nHow to interpret the coefficients: Fieberg et al. (2021) J. Anim. Ecol. 90:1027\nIntegrated step selection: Avgar et al. (2016) Methods Ecol. Evol. 7:619\nControl steps and movement: Forester et al. (2009) Ecology 90:3554\nAutocorrelated fixes in an RSF: Alston et al. (2023) Methods Ecol. Evol. 14:643\nSeveral animals: Muff et al. (2020) J. Anim. Ecol. 89:80\nSimulating from a fitted SSF: Signer et al. (2024) Methods Ecol. Evol. 15:43\n\nThe buffalo examples in this session follow Björn Reineking’s resource selection module, AniMove summer school 2024",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#what-an-issa-can-and-cannot-do",
+    "href": "classes/class-07/slides.html#what-an-issa-can-and-cannot-do",
+    "title": "Habitat selection on the move",
+    "section": "What an iSSA can and cannot do",
+    "text": "What an iSSA can and cannot do\n\n\nPros\n\nEstimates selection and movement together\nSimulates tracks, even in future landscapes\nTakes in much biology: time of day, home ranges, barriers, migration\nStandard software: amt, survival, glmmTMB\n\n\nCons\n\nOne fixed time step, and the answer depends on it\nBetween fixes it sees a straight line, not the real path\nNo hidden behavioural states (that is Session 8)\nLong-term range maps need long simulations\n\n\n\nSelection depends on context: how much of a habitat there is, and how many other animals use it. A coefficient from one place may not hold in another (Fieberg et al. 2021).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#segmentation-one-track-several-behaviours",
+    "href": "classes/class-08/slides.html#segmentation-one-track-several-behaviours",
+    "title": "Hidden Markov models and synthesis",
+    "section": "Segmentation: one track, several behaviours",
+    "text": "Segmentation: one track, several behaviours\nDifferent behaviours leave different movement patterns. Segmentation cuts a track into the pieces that belong to each behaviour.\n\n\nWhat we measure\n\nstep length and speed\nturning angle and tortuosity\nfirst-passage time, net squared displacement (Session 4)\n\n\nHow we cut\n\nthresholds and clustering\nchange points (BCPA, Session 4)\nstate-space models\nhidden Markov models\n\n\n\nAn HMM cuts and describes at the same time: it estimates what each behaviour looks like, how long it lasts, and how sure we are about every step.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#two-layers-a-hidden-chain-and-what-we-see",
+    "href": "classes/class-08/slides.html#two-layers-a-hidden-chain-and-what-we-see",
+    "title": "Hidden Markov models and synthesis",
+    "section": "Two layers: a hidden chain and what we see",
+    "text": "Two layers: a hidden chain and what we see\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · after Klappstein, AniMove 2025\nThe state process is a Markov chain that we never observe. The observation process turns each state into data: here a step and a turn, but it could be dive depth, acceleration or heart rate1.\n\\(S_t\\): the hidden state at time \\(t\\). \\(Z_t\\): what is observed at time \\(t\\), for example the step length and the turning angle. \\(\\Gamma\\) (capital gamma): the transition matrix, the probabilities of going from one state to the next. Arrows show what depends on what: \\(Z_t\\) depends only on \\(S_t\\).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#the-transition-matrix",
+    "href": "classes/class-08/slides.html#the-transition-matrix",
+    "title": "Hidden Markov models and synthesis",
+    "section": "The transition matrix",
+    "text": "The transition matrix\n\\[\\Gamma = \\begin{pmatrix} \\gamma_{11} & \\gamma_{12} \\\\ \\gamma_{21} & \\gamma_{22} \\end{pmatrix},\n\\qquad \\gamma_{ij} = \\Pr(S_t = j \\mid S_{t-1} = i)\\]\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nEach row adds up to 1, so \\(K\\) states need \\(K(K-1)\\) free numbers. A bout lasts on average \\(1/(1-\\gamma_{ii})\\) steps: 7.8 hours moving. The model predicts many 1-hour moving bouts; the decoded track has less than half as many1.\n\\(\\Gamma\\) (capital gamma): the transition matrix. \\(\\gamma_{ij}\\): the probability that an animal in state \\(i\\) at one step is in state \\(j\\) at the next; \\(\\gamma_{ii}\\): the probability of staying. \\(\\Pr\\): probability; \\(\\mid\\): “given”. \\(S_t\\): the state at time \\(t\\). \\(K\\): the number of states. The model’s bout lengths follow a geometric distribution with mean \\(1/(1-\\gamma_{ii})\\).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#how-the-model-is-fitted",
+    "href": "classes/class-08/slides.html#how-the-model-is-fitted",
+    "title": "Hidden Markov models and synthesis",
+    "section": "How the model is fitted",
+    "text": "How the model is fitted\n\\[L(\\Gamma, \\theta, \\delta) = \\delta \\, P(z_1) \\, \\Gamma \\, P(z_2) \\, \\Gamma \\cdots \\Gamma \\, P(z_T) \\, \\mathbf{1}\\]\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nThe likelihood adds up every possible sequence of hidden states, one step at a time. The optimiser climbs it from your starting values. From 40 random starts, only 13 reached the top. 23 others got stuck with one state doing all the work (mean step 277 m) and the other state left empty1.\n\\(L\\): the likelihood, how probable the observed data are for given parameters. \\(\\Gamma\\) (capital gamma): the transition matrix. \\(\\theta\\) (theta): the parameters of the state-dependent distributions. \\(\\delta\\) (delta): the probability of each state at the first step. \\(P(z_t)\\): a diagonal matrix with the density of observation \\(z_t\\) under each state. \\(T\\): the number of steps. \\(\\mathbf{1}\\): a column of ones, which adds up the states at the end. Computing it this way is the forward algorithm.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#two-ways-to-decode-the-states",
+    "href": "classes/class-08/slides.html#two-ways-to-decode-the-states",
+    "title": "Hidden Markov models and synthesis",
+    "section": "Two ways to decode the states",
+    "text": "Two ways to decode the states\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nLocal decoding gives every hour a probability of each state, \\(\\Pr(S_t = j \\mid z_1, \\dots, z_T)\\)1. Global decoding (Viterbi) gives the single most likely sequence. They agree on 99% of hours, but 11% fall in the grey band: a hard label hides that doubt.\n\\(S_t\\): the state at hour \\(t\\); \\(j\\): one of the states. \\(z_1, \\dots, z_T\\): all the observations of the track, from the first to the last (\\(T\\)). \\(\\Pr(\\dots \\mid \\dots)\\): the probability of the first part given the second. Computed with the forward-backward algorithm; Viterbi is a different algorithm.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#covariates-on-the-switching",
+    "href": "classes/class-08/slides.html#covariates-on-the-switching",
+    "title": "Hidden Markov models and synthesis",
+    "section": "Covariates on the switching",
+    "text": "Covariates on the switching\n\\[\\gamma_{12}^{(t)} = \\frac{\\exp(\\eta^{(t)})}{1 + \\exp(\\eta^{(t)})}, \\qquad\n\\eta^{(t)} = \\beta_0 + \\beta_1 \\cos\\Big(\\frac{2\\pi h_t}{24}\\Big) + \\beta_2 \\sin\\Big(\\frac{2\\pi h_t}{24}\\Big)\\]\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank) · band: 95% confidence interval\nThe model estimates the \\(\\beta\\)s, not \\(\\Gamma\\) directly. The cosine and sine make 23:00 a neighbour of 00:00. Buffalo stop moving most often around 04:00 and least often around 16:00; the chance of starting varies less1.\n\\(\\gamma_{12}^{(t)}\\): the probability of switching from state 1 (encamped) to state 2 (moving) at time \\(t\\); \\(\\gamma_{21}^{(t)}\\) is built the same way, with its own three \\(\\beta\\)s. \\(\\eta^{(t)}\\) (eta): the logit of that probability; it can be any number, and the fraction on the left turns it back into a probability between 0 and 1. \\(\\exp\\): 2.718 to the power in brackets. \\(\\beta_0, \\beta_1, \\beta_2\\): coefficients estimated from the data. \\(h_t\\): local hour at time \\(t\\); \\(2\\pi h_t/24\\): that hour as an angle on a 24-hour clock (\\(\\pi\\): 3.1416).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#covariates-on-the-movement-itself",
+    "href": "classes/class-08/slides.html#covariates-on-the-movement-itself",
+    "title": "Hidden Markov models and synthesis",
+    "section": "Covariates on the movement itself",
+    "text": "Covariates on the movement itself\n\\[L_t \\mid \\{S_t = j\\} \\sim \\text{gamma}\\big(\\mu_j^{(t)}, \\sigma_j\\big), \\qquad\n\\mu_j^{(t)} = \\exp\\big(\\beta_0^{(j)} + \\beta_1^{(j)} x_t\\big)\\]\n\nOn \\(\\Gamma\\), a covariate asks which behaviour the animal is in: is it more likely to be moving?\nOn the step distribution, it asks how the animal moves within a behaviour: are its steps longer?\nCilla and distance to water: her long-run share of time in the moving state rises from 0.65 at the water to 0.79 at 13 km (AIC 7 points better than no covariate), but we find no sign that her speed within each state changes (AIC 3 points worse than no covariate)1\n\n\nIf movement changes a lot within a state, is it still one behaviour?\n\n\\(L_t\\): the step length at time \\(t\\). \\(\\sim\\): “is drawn from”. \\(S_t = j\\): the animal is in state \\(j\\). \\(\\mu_j^{(t)}\\), \\(\\sigma_j\\) (mu, sigma): the mean and standard deviation of step length in state \\(j\\); the mean now changes over time. \\(x_t\\): a covariate at time \\(t\\), such as distance to water. \\(\\beta_0^{(j)}\\), \\(\\beta_1^{(j)}\\): coefficients for state \\(j\\). \\(\\exp\\) keeps the mean positive.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#four-assumptions",
+    "href": "classes/class-08/slides.html#four-assumptions",
+    "title": "Hidden Markov models and synthesis",
+    "section": "Four assumptions",
+    "text": "Four assumptions\n\n\n\n\n\n\n\n\nAssumption\nUsually true?\nWhat to do\n\n\n\n\nRegular time steps\nOnly after cleaning\nResample (Session 3): one ID per burst, or short gaps as NA rows\n\n\nA few discrete behaviours\nAn approximation\nFew states, described by their parameters\n\n\nIndependent steps, given the state\nRarely\nCheck residual autocorrelation; covariates; autoregressive HMMs\n\n\nThe state depends only on the last state\nRarely\nCovariates on the switching; semi-Markov or higher-order models\n\n\n\n\nNo real animal meets all four. The question is whether the departures matter for your question, and the only way to know is to check the fitted model.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#the-same-animal-five-time-steps",
+    "href": "classes/class-08/slides.html#the-same-animal-five-time-steps",
+    "title": "Hidden Markov models and synthesis",
+    "section": "The same animal, five time steps",
+    "text": "The same animal, five time steps\n\nFigure produced with own R code · simulated data, after Michelot & Storey (2025)\nOne simulated animal with known bouts (dashed), sampled every 10 to 120 minutes. Coarser fixes miss short bouts and blur turns: every estimate depends on the time step. Compare HMMs only at the same interval.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#aic-keeps-falling",
+    "href": "classes/class-08/slides.html#aic-keeps-falling",
+    "title": "Hidden Markov models and synthesis",
+    "section": "AIC keeps falling",
+    "text": "AIC keeps falling\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nCilla and Toni: every extra state lowers AIC. The four states overlap, and all four last about 2 hours. More states fit the shape of the data; they are not more behaviours (Pohle et al. 2017).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#steps-remember-each-other",
+    "href": "classes/class-08/slides.html#steps-remember-each-other",
+    "title": "Hidden Markov models and synthesis",
+    "section": "Steps remember each other",
+    "text": "Steps remember each other\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nThe model assumes steps are independent once you know the state. Here the residuals still remember the previous hour and the same hour yesterday: the two states do not capture the daily rhythm.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#simulate-then-compare",
+    "href": "classes/class-08/slides.html#simulate-then-compare",
+    "title": "Hidden Markov models and synthesis",
+    "section": "Simulate, then compare",
+    "text": "Simulate, then compare\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank)\nGrey: simulated from the 2-state model; teal: with the hour on the switching; red: the real buffalo. Both miss how much one hour predicts the next. Afternoon steps are 2.5 times the night ones; with the hour on the switching the model reaches only 1.2. Even within the moving state they are 1.4 times longer.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#six-buffalo-six-dwell-times",
+    "href": "classes/class-08/slides.html#six-buffalo-six-dwell-times",
+    "title": "Hidden Markov models and synthesis",
+    "section": "Six buffalo, six dwell times",
+    "text": "Six buffalo, six dwell times\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · data: Kruger buffalo, Getz et al. (Movebank) · lines: 95% confidence intervals\nHere: six separate models. A random effect fits one model for all six and lets each animal differ from the population, \\(\\eta_i = (\\beta_0 + \\alpha_i) + \\beta_1 x\\) with \\(\\alpha_i \\sim N(0, \\sigma^2)\\), estimating how much they differ1.\n\\(\\eta_i\\) (eta): a parameter of animal \\(i\\) on the logit scale (as on the slide Covariates on the switching), for example a transition probability. \\(\\beta_0\\), \\(\\beta_1\\): the population intercept and slope; \\(x\\): a covariate. \\(\\alpha_i\\) (alpha): how far animal \\(i\\) is from the population. \\(\\sim N(0, \\sigma^2)\\): drawn from a normal distribution with mean 0 and variance \\(\\sigma^2\\) (sigma squared), estimated from the data.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#non-linear-effects-splines",
+    "href": "classes/class-08/slides.html#non-linear-effects-splines",
+    "title": "Hidden Markov models and synthesis",
+    "section": "Non-linear effects: splines",
+    "text": "Non-linear effects: splines\n\n\n\n\n\n\n\n\n\nFigure produced with own R code · simulated data\nA spline adds up simple bumps: \\(f(x) = \\sum_k w_k \\psi_k(x)\\)1. A penalty \\(\\lambda\\) sets how wiggly the sum may be. hmmTMB estimates it from the data, and writes a random effect the same way: s(ID, bs = \"re\").\n\\(f(x)\\): the effect of covariate \\(x\\), for example on a transition probability. \\(\\psi_k\\) (psi): the \\(k\\)-th bump, a basis function; the bumps are the same in both panels. \\(w_k\\): its weight, estimated. Thin teal lines: each bump times its weight, \\(w_k \\psi_k(x)\\). \\(\\sum_k\\): the sum over all bumps (thick red line). \\(\\lambda\\) (lambda): the smoothing penalty; a larger \\(\\lambda\\) forces the weights to change steadily from one bump to the next.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#hmms-in-r",
+    "href": "classes/class-08/slides.html#hmms-in-r",
+    "title": "Hidden Markov models and synthesis",
+    "section": "HMMs in R",
+    "text": "HMMs in R\n\n\n\n\nmoveHMM\nmomentuHMM\nhmmTMB\n\n\n\n\nCovariates on switching\n✓\n✓\n✓\n\n\nCovariates on movement\n\n✓\n✓\n\n\nLocation error, gaps (multiple imputation)\n\n✓\n\n\n\nRandom effects\n\npartly\n✓\n\n\nPenalised splines (smoothness estimated)\n\n\n✓\n\n\n\n\nA workflow: start with 2 states and no covariates. Add one state or one covariate at a time. Stop when the fit becomes unstable or the states stop making sense.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-08/slides.html#where-to-read-more",
+    "href": "classes/class-08/slides.html#where-to-read-more",
+    "title": "Hidden Markov models and synthesis",
+    "section": "Where to read more",
+    "text": "Where to read more\n\nA first introduction: Langrock et al. (2012) Ecology 93:2336\nThe package: McClintock & Michelot (2018) Methods Ecol. Evol. 9:1518\nHow many states?: Pohle et al. (2017) JABES 22:270\nLocation error and gaps: McClintock (2017) JABES 22:249\nPitfalls: Glennie et al. (2023) Methods Ecol. Evol. 14:43\nThe time step matters: Michelot & Storey (2025) arXiv:2510.03958\nRandom effects and splines: Michelot (2025) hmmTMB, J. Stat. Softw. 114(5)\n\nThe HMM material in this session follows Natasha Klappstein’s module (slides adapted from Théo Michelot), AniMove summer school 2025",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "8 · Hidden Markov models",
+      "Slides — States, frontier, synthesis"
     ]
   }
 ]

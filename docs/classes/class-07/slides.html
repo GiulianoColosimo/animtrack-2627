@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.8.21">
 
   <meta name="author" content="Giuliano Colosimo">
-  <meta name="dcterms.date" content="2026-11-12">
+  <meta name="dcterms.date" content="2026-12-11">
   <title>Animal Tracking – Habitat selection on the move</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #032f62; } /* VerbatimString */
     code span.wa { color: #ff5555; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-3ac394b1d208f7e66508159e07493236.css">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-786e4ece1a4ab410cf413721042419d1.css">
   <link rel="stylesheet" href="../../assets/quiz.css">
   <link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -215,7 +215,7 @@ Giuliano Colosimo
     </div>
 </div>
 
-  <p class="date">2026-11-12</p>
+  <p class="date">2026-12-11</p>
 </section>
 <section id="today" class="slide level2">
 <h2>Today</h2>
@@ -262,6 +262,20 @@ Giuliano Colosimo
 <img data-src="slides_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: fisher Lupe, LaPoint et al.&nbsp;(2013), via <code>amt</code></span></p>
 <p>Green: forest. Almost every fix is in forest — but so is almost everything available. The signal is in the comparison: outside forest, Lupe turns up 5 times less often than availability predicts.</p>
 </section>
+<section id="selection-along-a-gradient" class="slide level2">
+<h2>Selection along a gradient</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/use-availability-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank); habitat layers and analysis after Reineking, AniMove 2024</span></p>
+<p>The buffalo Cilla uses land at 200 to 260 m more than its availability predicts, and avoids higher ground. The ratio is proportional to <strong>selection</strong>: <span class="math inline">\(u(x) / a(x) \propto w(x)\)</span><sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn1"><p><span class="math inline">\(x\)</span>: elevation. <span class="math inline">\(u(x)\)</span>: share of Cilla’s fixes at elevation <span class="math inline">\(x\)</span>. <span class="math inline">\(a(x)\)</span>: share of the land around her at that elevation. <span class="math inline">\(w(x)\)</span>: the selection function (blue curve, an RSF with elevation and elevation squared). <span class="math inline">\(\propto\)</span>: “proportional to”.</p></li></ol></aside></section>
 <section id="johnsons-four-orders-1980" class="slide level2">
 <h2>Johnson’s four orders (1980)</h2>
 <table class="caption-top">
@@ -317,9 +331,7 @@ Giuliano Colosimo
 <li><label><input type="checkbox">Neither; the analysis is invalid without known absences</label></li>
 </ul>
 <div class="quiz-feedback">
-<p>Study A asks a <strong>second-order</strong> question: given the whole park, do wolves put their home ranges in areas with more or fewer roads? Study B asks a <strong>third-order</strong> question: within the home range a wolf has already chosen, does it approach or avoid roads?</p>
-<p>These routinely give opposite answers, and the pattern is common and interpretable: wolves may settle in road-poor parts of the park (avoidance at 2nd order) while using road verges and tracks as travel routes once there (selection at 3rd order).</p>
-<p>Neither study is wrong. Both are incomplete if they do not <strong>state the order</strong> and the availability domain — which is why that belongs in the abstract, not buried in the methods.</p>
+<p>Study A asks a <strong>second-order</strong> question: where in the park do wolves settle? Study B asks a <strong>third-order</strong> one: within its home range, does a wolf approach roads? Wolves may settle far from roads (avoidance) and still travel along them once there (selection). Always <strong>state the order</strong> and the availability domain.</p>
 </div>
 </div>
 </section></section>
@@ -368,7 +380,7 @@ Giuliano Colosimo
 </table>
 <div class="fragment">
 <div class="keyidea">
-<p>Absolute probabilities need genuine <strong>absences</strong> — sites surveyed and known to be unused (Lele &amp; Keim 2006 discuss when an RSPF is estimable). Telemetry almost never provides them, which is why almost every tracking study fits an RSF or an SSF and reports <strong>relative</strong> selection.</p>
+<p>Absolute probabilities need genuine <strong>absences</strong> (sites surveyed and known to be unused) or strong assumptions about the shape of the model (Lele &amp; Keim 2006). Telemetry almost never provides absences, so almost every tracking study fits an RSF or an SSF and reports <strong>relative</strong> selection.</p>
 </div>
 </div>
 </section>
@@ -381,18 +393,34 @@ Giuliano Colosimo
 <section id="the-rsf" class="slide level2">
 <h2>The RSF</h2>
 <p><span class="math display">\[w(\mathbf{x}) = \exp(\beta_1 x_1 + \beta_2 x_2 + \cdots + \beta_k x_k)\]</span></p>
-<p><span class="math inline">\(w(\mathbf{x})\)</span> is the <strong>relative</strong> probability of use, proportional to the true probability by an unknown constant.</p>
+<p><span class="math inline">\(w(\mathbf{x})\)</span> is the <strong>relative</strong> probability of use, proportional to the true probability by an unknown constant<sup>1</sup>.</p>
 <ul>
 <li>Fitted with logistic regression on used (1) vs available (0) points</li>
 <li>There is <strong>no intercept you can interpret</strong> — it absorbs the arbitrary number of available points you drew</li>
 <li>Only <strong>relative</strong> statements are licensed: “twice as likely as”, never “40% probability of use”</li>
 </ul>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn2"><p><span class="math inline">\(\mathbf{x}\)</span>: the habitat values of a place, <span class="math inline">\(x_1, x_2, \dots, x_k\)</span> (elevation, NDVI and so on); <span class="math inline">\(k\)</span>: how many there are. <span class="math inline">\(w(\mathbf{x})\)</span>: how strongly such a place is selected. <span class="math inline">\(\beta_1, \dots, \beta_k\)</span> (beta): selection coefficients; positive means selected, negative avoided. <span class="math inline">\(\exp(\dots)\)</span>: <span class="math inline">\(e\)</span> (2.718) raised to the power in brackets.</p></li></ol></aside></section>
+<section id="what-an-rsf-models-points-on-a-map" class="slide level2">
+<h2>What an RSF models: points on a map</h2>
+<p><span class="math display">\[p(s) = \frac{\lambda(s)}{\int_A \lambda(S)\,dS}, \qquad
+\lambda(s) = \exp\big(\beta_1 h_1(s) + \cdots + \beta_k h_k(s)\big)\]</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/point-process-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<p>Good habitat attracts more fixes. An RSF works backwards, from the fixes to <span class="math inline">\(\beta\)</span>. Here it finds <span class="math inline">\(\beta\)</span> = 1.51; the simulation used 1.5<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn3"><p><span class="math inline">\(s\)</span>: a place on the map. <span class="math inline">\(p(s)\)</span>: probability density of a fix there. <span class="math inline">\(\lambda(s)\)</span> (lambda): how attractive it is, the <span class="math inline">\(w\)</span> of the last slide. <span class="math inline">\(h_1 \dots h_k\)</span>: its habitat values; <span class="math inline">\(\beta_1 \dots \beta_k\)</span> (beta): their coefficients. <span class="math inline">\(\exp(\dots)\)</span>: 2.718 to the power in brackets. <span class="math inline">\(\int_A \dots dS\)</span>: the total over all places <span class="math inline">\(S\)</span> in the study area <span class="math inline">\(A\)</span>.</p></li></ol></aside></section>
 <section id="usedavailable-is-not-casecontrol" class="slide level2">
 <h2>Used–available is not case–control</h2>
 <ul>
 <li>“Available” points are not known <strong>absences</strong>. The animal may well have used them; you just did not observe it</li>
-<li>Formally, the used–available design fits an <strong>inhomogeneous Poisson point process</strong>, and logistic regression is a computational device for it</li>
+<li>Formally, it fits the model of the last slide, called an <strong>inhomogeneous Poisson point process</strong>; logistic regression is a computational device for it</li>
 <li>This is why the <strong>infinitely weighted logistic regression</strong> trick works: give available points a huge weight and the logistic coefficients converge to the correct point-process coefficients</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a>d<span class="sc">$</span>w <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(d<span class="sc">$</span>case_, <span class="dv">1</span>, <span class="dv">5000</span>)</span>
@@ -402,7 +430,7 @@ Giuliano Colosimo
 <section id="quiz-1" class="slide level2">
 <h2>Quiz</h2>
 <div class="quiz">
-<p>Your RSF gives <span class="math inline">\(\hat\beta = 0.69\)</span> for a standardised NDVI covariate. What can you correctly say?</p>
+<p>Your RSF gives a coefficient of 0.69 for a standardised NDVI covariate. What can you correctly say?</p>
 <ul class="task-list">
 <li><label><input type="checkbox">There is a 69% probability the animal uses high-NDVI areas</label></li>
 <li><label><input type="checkbox" checked="">A one-SD increase in NDVI roughly <strong>doubles</strong> the relative probability of use</label></li>
@@ -410,12 +438,10 @@ Giuliano Colosimo
 <li><label><input type="checkbox">The animal uses high-NDVI areas 69% of the time</label></li>
 </ul>
 <div class="quiz-feedback">
-<p>RSF coefficients are on the log scale, so the effect is multiplicative: <span class="math inline">\(e^{0.69} \approx 2\)</span>. A one-standard-deviation increase in NDVI <strong>doubles the relative probability of use</strong>, holding the other covariates fixed.</p>
-<p>“Relative” is doing essential work in that sentence. The RSF is proportional to the probability of use by an unknown constant — the intercept depends entirely on how many available points you happened to draw — so absolute probabilities are not available to you.</p>
-<p>Standardising covariates before fitting is what makes “one SD” meaningful and lets you compare effect sizes across covariates measured in different units.</p>
+<p>RSF coefficients are on the log scale, so the effect is multiplicative: <span class="math inline">\(e^{0.69} \approx 2\)</span><sup>1</sup>. A one-standard-deviation (SD) increase in NDVI <strong>doubles the relative probability of use</strong>, holding the other covariates fixed. Absolute probabilities are not available: the intercept depends on how many available points you happened to draw.</p>
 </div>
 </div>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn4"><p><span class="math inline">\(e^{0.69}\)</span>: 2.718 raised to the power 0.69. <span class="math inline">\(\approx\)</span>: “approximately equal to”.</p></li></ol></aside></section>
 <section id="three-decisions" class="slide level2">
 <h2>Three decisions</h2>
 <ol type="1">
@@ -431,8 +457,40 @@ Giuliano Colosimo
 <h2>Do the coefficients stabilise?</h2>
 
 <img data-src="slides_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: fisher Lupe, LaPoint et al.&nbsp;(2013), via <code>amt</code></span></p>
-<p>Lupe’s forest coefficient and 95% CI, refitted with more and more available points. The estimate settles by about ten per fix; the interval hardly narrows, because the information is in the 774 used fixes.</p>
-</section></section>
+<p>Lupe’s forest coefficient and 95% CI, refitted with more and more available points. The estimate settles by about ten per fix; the interval hardly narrows, because only 3 of the 774 used fixes are outside forest.</p>
+</section>
+<section id="put-the-home-range-into-the-model" class="slide level2">
+<h2>Put the home range into the model</h2>
+<p><span class="math display">\[\lambda(s) = \exp\Big(\sum_i \beta_i h_i(s)\Big) \times
+\exp\Big(\!-\frac{(x - \mu_x)^2 + (y - \mu_y)^2}{2\sigma^2}\Big)\]</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/rsf-home-range-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank); habitat layers and analysis after Reineking, AniMove 2024</span></p>
+<p>There is good habitat (dark) far away too, but Cilla (black) has a home. With that in the model, the result depends less on where you draw the study area<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn5"><p><span class="math inline">\(\lambda(s)\)</span> (lambda): how much place <span class="math inline">\(s\)</span> is used. <span class="math inline">\(\sum_i\)</span>: sum over all habitat variables <span class="math inline">\(i\)</span>; <span class="math inline">\(\beta_i\)</span>, <span class="math inline">\(h_i(s)\)</span>: coefficient and value of each. <span class="math inline">\(x, y\)</span>: coordinates of <span class="math inline">\(s\)</span>. <span class="math inline">\(\mu_x, \mu_y\)</span> (mu): centre of the home range. <span class="math inline">\(\sigma\)</span> (sigma): its spread (standard deviation), here 4.6 km. <span class="math inline">\(\exp(\dots)\)</span>: 2.718 to the power in brackets. <span class="math inline">\(\times\)</span>: multiplied, place by place.</p></li></ol></aside></section>
+<section id="fixes-are-not-3528-choices" class="slide level2">
+<h2>3,528 fixes are not 3,528 choices</h2>
+<p><span class="math display">\[\ell(\beta) = \sum_{i=1}^{n} w_i \log \lambda(s_i) \;-\; N \log \int_A \lambda(S)\,dS,
+\qquad \sum_{i=1}^{n} w_i = N\]</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/rsf-weights-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank); habitat layers and analysis after Reineking, AniMove 2024</span></p>
+<p>An hour later Cilla is still nearby, so her fixes repeat each other. They are worth about <strong>19</strong> independent ones (Session 6). Weighted accordingly, both 95% confidence intervals (lines) include zero<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn6"><p><span class="math inline">\(\ell(\beta)\)</span>: log-likelihood, how well the coefficients <span class="math inline">\(\beta\)</span> explain the fixes. <span class="math inline">\(\sum\)</span>: sum over the <span class="math inline">\(n\)</span> fixes. <span class="math inline">\(s_i\)</span>: place of fix <span class="math inline">\(i\)</span>; <span class="math inline">\(w_i\)</span>: its weight. <span class="math inline">\(N\)</span>: effective number of fixes. <span class="math inline">\(\log\)</span>: natural logarithm. <span class="math inline">\(\lambda\)</span> (lambda): how much a place is used; <span class="math inline">\(\int_A \dots dS\)</span>: its total over all places <span class="math inline">\(S\)</span> in the study area <span class="math inline">\(A\)</span>. Done by <code>ctmm::rsf.fit()</code>.</p></li></ol></aside></section></section>
 <section>
 <section id="step-selection-functions" class="title-slide slide level1 center" data-background-color="#14525a">
 <h1>3 · Step selection functions</h1>
@@ -456,17 +514,33 @@ Giuliano Colosimo
 <ol type="1">
 <li>Take the starting point <span class="math inline">\(\mathbf{x}_{t}\)</span></li>
 <li>Draw <span class="math inline">\(k\)</span> <strong>control steps</strong> from the animal’s own distributions of step length and turning angle</li>
-<li>That gives one <strong>stratum</strong>: 1 used step + <span class="math inline">\(k\)</span> available steps, all from the same starting point at the same time</li>
+<li>That gives one <strong>stratum</strong>: 1 used step + <span class="math inline">\(k\)</span> available steps, all from the same starting point at the same time<sup>1</sup></li>
 <li>Compare them with <strong>conditional logistic regression</strong></li>
 </ol>
 <p>Because the comparison is <em>within</em> a stratum, everything constant at that moment — time of day, season, the animal’s internal state, its identity — cancels out. That is a remarkably clean piece of control.</p>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn7"><p><span class="math inline">\(\mathbf{x}_t\)</span>: the animal’s position at time <span class="math inline">\(t\)</span>. <span class="math inline">\(k\)</span>: the number of control steps drawn for each observed step.</p></li></ol></aside></section>
 <section id="one-stratum" class="slide level2">
 <h2>One stratum</h2>
 
 <img data-src="slides_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: fisher Lupe, LaPoint et al.&nbsp;(2013), via <code>amt</code></span></p>
 <p>Square: where the fisher was. Dotted: the steps that brought it there. The model asks only how the used step differs from its own controls.</p>
 </section>
+<section id="the-step-selection-function" class="slide level2">
+<h2>The step selection function</h2>
+<p><span class="math display">\[p(s_{t+1}) = \frac{w(s_{t+1}) \;\phi(s_{t+1} \mid s_t, s_{t-1})}
+{\int w(S)\;\phi(S \mid s_t, s_{t-1})\,dS}\]</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/kernel-by-beta-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data, after Forester et al.&nbsp;(2009)</span></p>
+<p>Where will the animal (square) go next? Darker red: more likely. Darker blue: better habitat. The stronger the selection <span class="math inline">\(\beta\)</span>, the more the habitat reshapes the movement<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn8"><p><span class="math inline">\(s_{t-1}, s_t, s_{t+1}\)</span>: previous, current, next position. <span class="math inline">\(p\)</span>: probability density of the next. <span class="math inline">\(w\)</span>: selection function, here 2.718 to the power <span class="math inline">\(\beta \times \text{habitat}\)</span>; <span class="math inline">\(\beta\)</span> (beta): selection coefficient. <span class="math inline">\(\phi\)</span> (phi): movement kernel, where it would go if habitat did not matter; <span class="math inline">\(\mid\)</span>: “given”. <span class="math inline">\(\int \dots dS\)</span>: total over every reachable place <span class="math inline">\(S\)</span>.</p></li></ol></aside></section>
 <section id="conditional-logistic-regression" class="slide level2">
 <h2>Conditional logistic regression</h2>
 <p><span class="math display">\[
@@ -477,17 +551,15 @@ P(\text{step } j \text{ chosen}) =
 <ul>
 <li>Identical machinery to a <strong>Cox proportional hazards</strong> model — which is why <code>survival::clogit()</code> and <code>amt::fit_issf()</code> both go through <code>coxph()</code></li>
 <li>Each stratum contributes only the <em>contrast</em> between the used step and its controls</li>
-<li>No intercept. Again, only <strong>relative</strong> statements</li>
+<li>No intercept. Again, only <strong>relative</strong> statements<sup>1</sup></li>
 </ul>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">fit_issf</span>(case_ <span class="sc">~</span> elevation_end <span class="sc">+</span> sl_ <span class="sc">+</span> <span class="fu">log</span>(sl_) <span class="sc">+</span></span>
-<span id="cb2-2"><a></a>                 <span class="fu">strata</span>(step_id_),</span>
-<span id="cb2-3"><a></a>         <span class="at">data =</span> d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a><span class="fu">fit_issf</span>(case_ <span class="sc">~</span> elevation_end <span class="sc">+</span> <span class="fu">strata</span>(step_id_), <span class="at">data =</span> d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<aside><ol class="aside-footnotes"><li id="fn9"><p><span class="math inline">\(P\)</span>: probability. <span class="math inline">\(j\)</span>: one step of the stratum; <span class="math inline">\(i\)</span>: each of its steps in turn. <span class="math inline">\(\mathbf{x}_j\)</span>: habitat values of step <span class="math inline">\(j\)</span>. <span class="math inline">\(\boldsymbol{\beta}^{\top}\mathbf{x}_j\)</span>: each value times its coefficient, added up. <span class="math inline">\(\exp(\dots)\)</span>: 2.718 to the power in brackets. <span class="math inline">\(\sum\)</span>: the sum over the stratum, which stands in for the integral of the last slide; the controls are drawn from <span class="math inline">\(\phi\)</span>.</p></li></ol></aside></section>
 <section id="fortin-et-al.-2005" class="slide level2">
 <h2>Fortin et al.&nbsp;(2005)</h2>
 <p>The paper that made SSFs standard: elk in Yellowstone after wolves returned.</p>
 <ul>
-<li>Each observed step compared with control steps drawn from the elk’s own step-length and turning-angle distributions</li>
+<li>Each observed step compared with control steps drawn from the step lengths and turning angles of the collared elk</li>
 <li>Elk avoided aspen stands in areas with high wolf density</li>
 <li>The effect changed where elk browsed, and so which aspen could regenerate — a behavioural route to a trophic cascade</li>
 </ul>
@@ -500,15 +572,13 @@ P(\text{step } j \text{ chosen}) =
 <div class="quiz">
 <p>Why does a step selection function include <code>strata(step_id_)</code>?</p>
 <ul class="task-list">
-<li><label><input type="checkbox">To account for repeated measures on the same animal</label></li>
 <li><label><input type="checkbox" checked="">Because each used step is compared only with the control steps drawn from its own starting point and time</label></li>
+<li><label><input type="checkbox">To account for repeated measures on the same animal</label></li>
 <li><label><input type="checkbox">To weight the available points correctly</label></li>
 <li><label><input type="checkbox">It is optional; it only speeds up fitting</label></li>
 </ul>
 <div class="quiz-feedback">
-<p>The stratum <strong>is</strong> the design. Each observed step is matched to the controls generated from the same location at the same moment, and the likelihood only ever compares within that matched set.</p>
-<p>This is what makes availability local and time-specific — and it means anything constant within the stratum (hour of day, season, weather, the animal’s identity and internal state) is automatically controlled for, without you having to model it.</p>
-<p>Individual-level repeated measures are a <em>separate</em> issue, handled by fitting per animal or by a mixed conditional model (Muff et al.&nbsp;2020). Dropping <code>strata()</code> does not merely change the standard errors — it fits an entirely different, and wrong, model.</p>
+<p>The stratum <strong>is</strong> the design: each observed step is compared only with controls from the same place and time. Whatever is constant within it (hour, season, the animal itself) is controlled for automatically. Having several animals is a separate issue: fit one model per animal, or a mixed model (Muff et al.&nbsp;2020).</p>
 </div>
 </div>
 </section></section>
@@ -534,16 +604,16 @@ P(\text{step } j \text{ chosen}) =
 <p>Include the movement variables as covariates in the conditional model:</p>
 <ul>
 <li><code>sl_</code> and <code>log(sl_)</code> — together these correct the <strong>gamma</strong> step-length distribution used to generate the controls</li>
-<li><code>cos(ta_)</code> — corrects the <strong>von Mises</strong> turning-angle concentration</li>
+<li><code>cos(ta_)</code> — corrects the <strong>von Mises</strong> turning-angle concentration<sup>1</sup></li>
 <li>The fitted coefficients on these terms tell you how the <em>realised</em> movement kernel differs from the <em>tentative</em> one you sampled from</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">fit_issf</span>(case_ <span class="sc">~</span> elevation_end <span class="sc">+</span> grassland_end <span class="sc">+</span></span>
 <span id="cb3-2"><a></a>                 sl_ <span class="sc">+</span> <span class="fu">log</span>(sl_) <span class="sc">+</span> <span class="fu">cos</span>(ta_) <span class="sc">+</span></span>
 <span id="cb3-3"><a></a>                 <span class="fu">strata</span>(step_id_), <span class="at">data =</span> d)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn10"><p><code>sl_</code>: step length. <code>log(sl_)</code>: its natural logarithm. <code>ta_</code>: turning angle; its cosine is 1 when the animal goes straight on and −1 when it turns back. Gamma and von Mises: the distributions of Session 5.</p></li></ol></aside></section>
 <section id="reading-the-movement-coefficients" class="slide level2">
 <h2>Reading the movement coefficients</h2>
-<p>If controls were drawn from a gamma with shape <span class="math inline">\(k\)</span> and scale <span class="math inline">\(\theta\)</span>:</p>
+<p>If controls were drawn from a gamma with shape <span class="math inline">\(k\)</span> and scale <span class="math inline">\(\theta\)</span><sup>1</sup>:</p>
 <table class="caption-top">
 <colgroup>
 <col style="width: 50%">
@@ -575,7 +645,7 @@ P(\text{step } j \text{ chosen}) =
 <p>A positive <span class="math inline">\(\beta_{\cos(ta)}\)</span> means the animal moves <strong>more directionally</strong> than your tentative distribution assumed. <code>amt::update_gamma()</code> and <code>update_vonmises()</code> do this arithmetic for you — use them rather than doing it by hand.</p>
 </div>
 </div>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn11"><p><span class="math inline">\(k\)</span>, <span class="math inline">\(\theta\)</span> (theta): shape and scale of the gamma step lengths; their product is the mean step. <span class="math inline">\(\kappa\)</span> (kappa): concentration of the turning angles; higher means straighter. “real”: the realised value, after the correction. <span class="math inline">\(\beta_{sl}\)</span>, <span class="math inline">\(\beta_{\log(sl)}\)</span>, <span class="math inline">\(\beta_{\cos(ta)}\)</span>: coefficients of step length, its logarithm and the cosine of the turning angle.</p></li></ol></aside></section>
 <section id="tentative-and-realised-kernels" class="slide level2">
 <h2>Tentative and realised kernels</h2>
 
@@ -596,20 +666,32 @@ P(\text{step } j \text{ chosen}) =
 <li>Mixing them up is the single most common error in iSSA papers</li>
 </ul>
 </section>
+<section id="selection-changes-through-the-day" class="slide level2">
+<h2>Selection changes through the day</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/selection-by-hour-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank); habitat layers and analysis after Reineking, AniMove 2024</span></p>
+<p>From 05:00 to 17:00 Cilla clearly prefers low ground; for the rest of the day it is unclear. A single coefficient hides this. She also rests twice a day<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn12"><p><span class="math inline">\(\beta\)</span> (beta): selection coefficient per 50 m of elevation, estimated separately for each 3-hour period, with its 95% confidence interval. Below 0: lower ground is selected. An SSF does not count staying nearby as a choice, so its intervals are narrower than the RSF’s.</p></li></ol></aside></section>
 <section id="quiz-3" class="slide level2">
 <h2>Quiz</h2>
 <div class="quiz">
 <p>In an iSSA you find a <strong>positive</strong> coefficient on <code>sl_:forest_start</code>. What does it mean?</p>
 <ul class="task-list">
 <li><label><input type="checkbox">The animal selects forest</label></li>
-<li><label><input type="checkbox" checked="">The animal takes longer steps when starting from forest — it moves through forest faster</label></li>
 <li><label><input type="checkbox">Forest patches are larger than other patches</label></li>
 <li><label><input type="checkbox">Steps ending in forest are longer</label></li>
+<li><label><input type="checkbox" checked="">The animal takes longer steps when starting from forest — it moves through forest faster</label></li>
 </ul>
 <div class="quiz-feedback">
-<p>An interaction with <code>sl_</code> modifies the <strong>movement kernel</strong>, not the selection term, and <code>_start</code> means the covariate is measured at the step’s origin. So this says: <em>given that the animal is in forest, its steps are longer</em>.</p>
-<p>Ecologically that usually means the animal is <strong>transiting</strong>, not using, the forest — it crosses quickly rather than lingering.</p>
-<p>Note how this can coexist with positive <em>selection</em> for forest (<code>forest_end</code> &gt; 0): an animal may head into forest and then move through it rapidly. Separating “where does it go” from “how does it move once there” is exactly what iSSA buys you, and it is invisible to an RSF.</p>
+<p>An interaction with <code>sl_</code> changes the <strong>movement kernel</strong>, and <code>_start</code> is the habitat where the step begins: from forest, steps are longer. The animal is probably <strong>crossing</strong> the forest rather than using it. It can still select forest (<code>forest_end</code> &gt; 0): where it goes and how it moves are separate questions.</p>
 </div>
 </div>
 </section></section>
@@ -632,9 +714,37 @@ P(\text{step } j \text{ chosen}) =
 </section>
 <section id="a-redistribution-kernel-built" class="slide level2">
 <h2>A redistribution kernel, built</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<p>The simulated animal of today’s practical (β = 1.5) in a 1.8 km window. Square: where it is; arrow: its last step. Movement says how far and which way; selection tilts the kernel towards better habitat<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn13"><p><span class="math inline">\(\beta\)</span> (beta): the strength of selection for habitat. ×: the two maps are multiplied cell by cell. The result is the top half of the step selection function.</p></li></ol></aside></section>
+<section id="can-the-model-make-a-buffalo" class="slide level2">
+<h2>Can the model make a buffalo?</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/simulated-buffalo-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank); habitat layers and analysis after Reineking, AniMove 2024</span></p>
+<p>Black: Cilla. Red: simulated from her fitted SSF (right: crossing forbidden). Blue: river. She crossed it in 2 of 1,162 steps; chance alone predicts about 33. The home range enters as <span class="math inline">\(\beta_x x + \beta_y y + \beta_r (x^2 + y^2)\)</span><sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn14"><p><span class="math inline">\(x, y\)</span>: coordinates of the end of the step, in km from the centre of Cilla’s fixes. <span class="math inline">\(x^2 + y^2\)</span>: squared distance from that centre. <span class="math inline">\(\beta_x, \beta_y, \beta_r\)</span>: their coefficients; a negative <span class="math inline">\(\beta_r\)</span> pulls the animal back. Chance: how often the control steps crossed.</p></li></ol></aside></section>
+<section id="what-it-is-for-where-to-build-a-crossing" class="slide level2">
+<h2>What it is for: where to build a crossing</h2>
 
-<img data-src="slides_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · simulated data</span></p>
-<p>The simulated animal of today’s practical (β = 1.5) in a 1.8 km window. Square: where it is; arrow: its last step. Movement says how far and which way; selection tilts the kernel towards better habitat.</p>
+<img data-src="slides_files/figure-revealjs/road-crossing-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · simulated data (25 of the 300 tracks drawn; dark blue: better habitat)</span></p>
+<p>26% of the crossings fall in <strong>one kilometre</strong> (red): build the underpass there. Colchero et al.&nbsp;(2011) did this for jaguars along a road in the Mayan Forest. Females would cross in only a few places, so the crossing was proposed where both sexes were likely to cross.</p>
 </section>
 <section id="relative-selection-strength" class="slide level2">
 <h2>Relative selection strength</h2>
@@ -643,9 +753,9 @@ P(\text{step } j \text{ chosen}) =
 <ul>
 <li>“How many times more likely is the animal to take a step ending at <span class="math inline">\(x_1\)</span> rather than <span class="math inline">\(x_2\)</span>, given both were equally reachable?”</li>
 <li>For a binary habitat, RSS = <span class="math inline">\(e^{\beta}\)</span></li>
-<li>For a continuous covariate, RSS depends on the difference you pick — report it for a biologically meaningful one</li>
+<li>For a continuous covariate, RSS depends on the difference you pick — report it for a biologically meaningful one<sup>1</sup></li>
 </ul>
-</section></section>
+<aside><ol class="aside-footnotes"><li id="fn15"><p>RSS: relative selection strength. <span class="math inline">\(x_1\)</span>, <span class="math inline">\(x_2\)</span>: the habitat values at the ends of two possible steps. <span class="math inline">\(\beta\)</span> (beta): the selection coefficient. <span class="math inline">\(\exp(\dots)\)</span> and <span class="math inline">\(e^{\dots}\)</span>: 2.718 raised to that power.</p></li></ol></aside></section></section>
 <section>
 <section id="doing-it-well" class="title-slide slide level1 center" data-background-color="#14525a">
 <h1>6 · Doing it well</h1>
@@ -654,25 +764,69 @@ P(\text{step } j \text{ chosen}) =
 <section id="practical-decisions" class="slide level2">
 <h2>Practical decisions</h2>
 <ul>
-<li><strong>How many control steps?</strong> 10 is a common default; check that coefficients stabilise as you increase it, exactly as for RSF availability</li>
+<li><strong>How many control steps?</strong> 10 is a common default, but 100 or more are safer (next slide)</li>
 <li><strong>Sampling interval.</strong> All steps in the analysis must share one duration. Resample first (Session 3)</li>
 <li><strong>Where to measure covariates.</strong> At the end point, along the step, or averaged over it? Measuring <em>along</em> the step is more defensible for barriers such as roads and rivers</li>
+<li><strong>Correlated covariates.</strong> Low ground is close to water (correlation 0.77 for Cilla): keep only the more relevant one</li>
 <li><strong>Zero-length steps</strong> break the gamma distribution — <code>amt</code> warns and replaces them</li>
 </ul>
 </section>
+<section id="how-many-control-steps" class="slide level2">
+<h2>How many control steps?</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/control-steps-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data: one animal, 400 steps</span></p>
+<p>With few controls, the answer depends on which ones you happened to draw. With 100 or more it is stable, though a little off the truth by chance: only more <strong>steps</strong> can reduce that<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn16"><p><span class="math inline">\(\beta\)</span> (beta): the strength of habitat selection, set to 1.5 in the simulation. The control steps approximate the integral in the step selection function. Reineking (AniMove 2024) recommends at least 200.</p></li></ol></aside></section>
+<section id="which-time-step" class="slide level2">
+<h2>Which time step?</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/time-step-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank); habitat layers and analysis after Reineking, AniMove 2024</span></p>
+<p>An SSF assumes that each step is independent of the speed of the last one. Cilla’s memory of it fades as <span class="math inline">\(e^{-\Delta t / \tau_v}\)</span>, so 3-hour steps are long enough<sup>1</sup>. Longer steps give a slightly weaker coefficient: <strong>report the duration</strong>.</p>
+<aside><ol class="aside-footnotes"><li id="fn17"><p><span class="math inline">\(\Delta t\)</span> (delta t): time between two fixes. <span class="math inline">\(\tau_v\)</span> (tau): time for the memory of velocity to fall to 37%, here 49 minutes. Rule of thumb: at most 5% left. <span class="math inline">\(e\)</span>: 2.718. <span class="math inline">\(\beta\)</span>: selection coefficient per 50 m of elevation, with its 95% interval.</p></li></ol></aside></section>
 <section id="multiple-animals-again" class="slide level2">
 <h2>Multiple animals, again</h2>
 <ul>
-<li><strong>Two-stage</strong>: fit each animal, then summarise the coefficients. Simple, transparent, and adequate for small samples</li>
+<li><strong>Two-stage</strong>: fit each animal, then summarise the coefficients. Simple, transparent, and fine if each animal has many steps</li>
 <li><strong>Mixed conditional models</strong>: Muff et al.&nbsp;(2020) show how to fit these in <code>glmmTMB</code> with random slopes and a fixed large variance on the stratum intercepts</li>
 <li>A random intercept alone is <strong>not</strong> enough — it does not let individuals differ in selection, which is usually the biology you care about</li>
 </ul>
 </section>
+<section id="six-buffalo-six-answers" class="slide level2">
+<h2>Six buffalo, six answers</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/six-buffalo-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank); habitat layers and analysis after Reineking, AniMove 2024</span></p>
+<p>One SSF per animal, then the mean of the six (<strong>two-stage</strong>). Four buffalo avoid high ground; for two it is unclear. Draw all control steps from the <strong>same</strong> distributions, or the movement coefficients cannot be compared<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn18"><p><span class="math inline">\(\beta\)</span> (beta): selection coefficient, with its 95% confidence interval. Above 0: selected; below 0: avoided. NDVI: greenness of the vegetation, from satellites (Session 2).</p></li></ol></aside></section>
 <section id="validation" class="slide level2">
 <h2>Validation</h2>
 <ul>
 <li><strong>Used–habitat calibration</strong> plots (Fieberg et al.&nbsp;2018)</li>
 <li>Withhold <strong>whole individuals</strong>, or whole time blocks — never random steps, because autocorrelation leaks the answer into the test set</li>
+<li>Check the <strong>residuals</strong> for autocorrelation: it makes confidence intervals too narrow (Forester et al.&nbsp;2009)</li>
 <li><strong>Simulate</strong> from the fitted model and compare the simulated space use with the observed. If your model cannot regenerate something resembling the real track, it has not captured the process</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a>amt<span class="sc">::</span><span class="fu">simulate_path</span>(...)   <span class="co"># redistribution kernel from the fitted iSSA</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -680,17 +834,15 @@ P(\text{step } j \text{ chosen}) =
 <section id="quiz-4" class="slide level2">
 <h2>Quiz</h2>
 <div class="quiz">
-<p>You fit an iSSA with 10 control steps per stratum, then refit with 100. The coefficients barely move but all the standard errors halve. What do you report?</p>
+<p>You fit an iSSA with 10 control steps per stratum, then refit with 100. The coefficients barely move, and the standard errors shrink by only a few percent. What does this tell you?</p>
 <ul class="task-list">
-<li><label><input type="checkbox">The 100-control model — smaller standard errors are better</label></li>
-<li><label><input type="checkbox" checked="">Either set of coefficients, but do not treat the smaller SEs as stronger evidence about the animal</label></li>
-<li><label><input type="checkbox">The 10-control model, because 100 is overfitting</label></li>
-<li><label><input type="checkbox">Neither; the discrepancy means the model is misspecified</label></li>
+<li><label><input type="checkbox">Use 1,000 controls: the standard errors will keep shrinking</label></li>
+<li><label><input type="checkbox">The model is wrong, because ten times more data should help more</label></li>
+<li><label><input type="checkbox" checked="">Availability is already well described. Only more steps, or more animals, would add information</label></li>
+<li><label><input type="checkbox">The model with 100 controls is overfitted</label></li>
 </ul>
 <div class="quiz-feedback">
-<p>Stable coefficients are exactly what you want to see — it means 10 controls already characterised availability well, and that is the check worth reporting.</p>
-<p>The shrinking standard errors are the same trap as with RSF availability. Control steps describe <strong>what was available</strong>, which you can sample as finely as you like. More of them sharpen your description of availability; they do not constitute additional observations of the animal’s choices. Your real sample size is the number of <strong>steps</strong> — and, for population inference, the number of <strong>animals</strong>.</p>
-<p>Report the effect sizes, state how many controls you used, and show that the estimates were stable with respect to that choice.</p>
+<p>Control steps describe <strong>what was available</strong>, which you can sample as finely as you like. They are not extra observations of the animal’s choices. Your real sample size is the number of <strong>steps</strong> and, for conclusions about a population, the number of <strong>animals</strong>.</p>
 </div>
 </div>
 </section>
@@ -736,6 +888,16 @@ P(\text{step } j \text{ chosen}) =
 <td style="text-align: left;">Natural</td>
 </tr>
 <tr class="even">
+<td style="text-align: left;">Coefficients describe</td>
+<td style="text-align: left;">Long-term use</td>
+<td style="text-align: left;">The next step, so the values differ</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cilla’s data are worth</td>
+<td style="text-align: left;">19 independent fixes</td>
+<td style="text-align: left;">1,162 steps: narrower intervals</td>
+</tr>
+<tr class="even">
 <td style="text-align: left;">Best for</td>
 <td style="text-align: left;">Broad-scale range placement</td>
 <td style="text-align: left;">Fine-scale decisions, corridors, barriers</td>
@@ -746,6 +908,30 @@ P(\text{step } j \text{ chosen}) =
 <div class="keyidea">
 <p>If your data are regularly sampled and you care about <em>how</em> the animal moves through the landscape, use iSSA. If your sampling is sparse or irregular, and your question is about broad-scale range placement, an RSF is the honest choice.</p>
 </div>
+</div>
+</section>
+<section id="what-an-issa-can-and-cannot-do" class="slide level2">
+<h2>What an iSSA can and cannot do</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Pros</strong></p>
+<ul>
+<li>Estimates selection and movement together</li>
+<li>Simulates tracks, even in future landscapes</li>
+<li>Takes in much biology: time of day, home ranges, barriers, migration</li>
+<li>Standard software: <code>amt</code>, <code>survival</code>, <code>glmmTMB</code></li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>Cons</strong></p>
+<ul>
+<li>One fixed time step, and the answer depends on it</li>
+<li>Between fixes it sees a straight line, not the real path</li>
+<li>No hidden behavioural states (that is Session 8)</li>
+<li>Long-term range maps need long simulations</li>
+</ul>
+</div></div>
+<div class="keyidea">
+<p>Selection depends on <strong>context</strong>: how much of a habitat there is, and how many other animals use it. A coefficient from one place may not hold in another (Fieberg et al.&nbsp;2021).</p>
 </div>
 </section>
 <section id="todays-practical" class="slide level2">
@@ -769,12 +955,25 @@ P(\text{step } j \text{ chosen}) =
 <li><code>strata(step_id_)</code> is the design, not a detail</li>
 <li>iSSA estimates movement and selection together; <code>_end</code> covariates select, <code>_start</code> covariates modify movement</li>
 <li>A fitted iSSA is a <strong>generative</strong> model: it can simulate</li>
+<li>Fixes are not independent choices: weight them in an RSF, space them out in an SSF</li>
 </ul>
 <h3 id="before-session-8">Before Session 8</h3>
 <ul>
 <li>McClintock et al.&nbsp;(2020), <em>Uncovering ecological state dynamics with hidden Markov models</em>, Ecology Letters 23:1878 — sections 1–3</li>
 <li>Make sure <code>library(momentuHMM)</code> loads, and prepare a 3–5 minute <strong>mini-project pitch</strong></li>
 </ul>
+</section>
+<section id="where-to-read-more" class="slide level2">
+<h2>Where to read more</h2>
+<ul>
+<li><strong>How to interpret the coefficients</strong>: Fieberg et al.&nbsp;(2021) <em>J. Anim. Ecol.</em> 90:1027</li>
+<li><strong>Integrated step selection</strong>: Avgar et al.&nbsp;(2016) <em>Methods Ecol. Evol.</em> 7:619</li>
+<li><strong>Control steps and movement</strong>: Forester et al.&nbsp;(2009) <em>Ecology</em> 90:3554</li>
+<li><strong>Autocorrelated fixes in an RSF</strong>: Alston et al.&nbsp;(2023) <em>Methods Ecol. Evol.</em> 14:643</li>
+<li><strong>Several animals</strong>: Muff et al.&nbsp;(2020) <em>J. Anim. Ecol.</em> 89:80</li>
+<li><strong>Simulating from a fitted SSF</strong>: Signer et al.&nbsp;(2024) <em>Methods Ecol. Evol.</em> 15:43</li>
+</ul>
+<p><span class="credit">The buffalo examples in this session follow Björn Reineking’s resource selection module, AniMove summer school 2024</span></p>
 </section>
 <section id="section" class="slide level2 center">
 <h2></h2>
@@ -783,6 +982,7 @@ P(\text{step } j \text{ chosen}) =
 
 
 </section></section>
+
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <p><img src="../../assets/figures/Tor-Vergata_logo_cmyk.png" class="slide-logo"></p>

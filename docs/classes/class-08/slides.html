@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.8.21">
 
   <meta name="author" content="Giuliano Colosimo">
-  <meta name="dcterms.date" content="2026-11-12">
+  <meta name="dcterms.date" content="2026-12-11">
   <title>Animal Tracking – Hidden Markov models and synthesis</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -96,7 +96,7 @@
     code span.vs { color: #032f62; } /* VerbatimString */
     code span.wa { color: #ff5555; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-3ac394b1d208f7e66508159e07493236.css">
+  <link rel="stylesheet" href="../../site_libs/revealjs/dist/theme/quarto-786e4ece1a4ab410cf413721042419d1.css">
   <link rel="stylesheet" href="../../assets/quiz.css">
   <link href="../../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
@@ -215,7 +215,7 @@ Giuliano Colosimo
     </div>
 </div>
 
-  <p class="date">2026-11-12</p>
+  <p class="date">2026-12-11</p>
 </section>
 <section id="today" class="slide level2">
 <h2>Today</h2>
@@ -228,9 +228,9 @@ Giuliano Colosimo
 <h2>Where we are going</h2>
 <div class="objectives">
 <ol type="1">
-<li>HMM structure: hidden states and state-dependent observations</li>
+<li>HMM structure: hidden states, transitions, and how the model is fitted</li>
 <li>Why HMMs beat thresholds: uncertainty, persistence, covariates</li>
-<li>What goes wrong: sampling, the number of states, naming the states</li>
+<li>What goes wrong: the assumptions, the time step, the number of states, naming the states, checking the model</li>
 <li>A tour of the frontier</li>
 <li>Synthesis — and your mini-project pitches (last 20 minutes)</li>
 </ol>
@@ -241,50 +241,134 @@ Giuliano Colosimo
 <h1>1 · Hidden Markov models</h1>
 
 </section>
+<section id="segmentation-one-track-several-behaviours" class="slide level2">
+<h2>Segmentation: one track, several behaviours</h2>
+<p>Different behaviours leave different movement patterns. <strong>Segmentation</strong> cuts a track into the pieces that belong to each behaviour.</p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>What we measure</strong></p>
+<ul>
+<li>step length and speed</li>
+<li>turning angle and tortuosity</li>
+<li>first-passage time, net squared displacement (Session 4)</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<p><strong>How we cut</strong></p>
+<ul>
+<li>thresholds and clustering</li>
+<li>change points (BCPA, Session 4)</li>
+<li>state-space models</li>
+<li><strong>hidden Markov models</strong></li>
+</ul>
+</div></div>
+<div class="keyidea">
+<p>An HMM cuts and describes at the same time: it estimates what each behaviour looks like, how long it lasts, and how sure we are about every step.</p>
+</div>
+</section>
 <section id="the-generative-story" class="slide level2">
 <h2>The generative story</h2>
-<p>Imagine the animal has a hidden label at each time step — say <strong>“encamped”</strong> or <strong>“travelling”</strong>.</p>
+<p>Imagine the animal has a hidden label at each time step — say <strong>“encamped”</strong> or <strong>“moving”</strong>.</p>
 <ol type="1">
-<li>At each step the animal is in one of <span class="math inline">\(N\)</span> states, <span class="math inline">\(S_t\)</span></li>
+<li>At each step the animal is in one of <span class="math inline">\(K\)</span> states, <span class="math inline">\(S_t\)</span></li>
 <li>The state evolves as a <strong>Markov chain</strong>: <span class="math inline">\(P(S_t \mid S_{t-1})\)</span> — where you go next depends only on where you are now</li>
-<li>Given the state, the observations are drawn from <strong>state-specific distributions</strong>: step length ~ gamma(<span class="math inline">\(\mu_i\)</span>, <span class="math inline">\(\sigma_i\)</span>), turning angle ~ von Mises(<span class="math inline">\(\mu_i\)</span>, <span class="math inline">\(\kappa_i\)</span>)</li>
+<li>Given the state, the observations are drawn from <strong>state-specific distributions</strong>: step length ~ gamma(<span class="math inline">\(\mu_i\)</span>, <span class="math inline">\(\sigma_i\)</span>), turning angle ~ von Mises(0, <span class="math inline">\(\kappa_i\)</span>)<sup>1</sup></li>
 <li>You never see <span class="math inline">\(S_t\)</span>. You see only the steps</li>
 </ol>
 <div class="keyidea">
-<p>The model asks: <em>what sequence of hidden states, and what state-specific distributions, would make the observed steps most likely?</em></p>
+<p>The model asks: <em>which state-specific distributions and switching probabilities make the observed steps most likely, adding up over every possible sequence of hidden states?</em> Only then do we ask which state the animal was probably in at each step (decoding).</p>
 </div>
-</section>
+<aside><ol class="aside-footnotes"><li id="fn1"><p><span class="math inline">\(K\)</span>: the number of states. <span class="math inline">\(S_t\)</span>: the state at time <span class="math inline">\(t\)</span>; <span class="math inline">\(i\)</span>: one of the states. <span class="math inline">\(P(S_t \mid S_{t-1})\)</span>: the probability of the state now, given (<span class="math inline">\(\mid\)</span>) the state one step before. ~: “is drawn from”. <span class="math inline">\(\mu_i\)</span>, <span class="math inline">\(\sigma_i\)</span> (mu, sigma): mean and standard deviation of step length in state <span class="math inline">\(i\)</span>. In von Mises(0, <span class="math inline">\(\kappa_i\)</span>), 0 is the mean turning angle (straight on) and <span class="math inline">\(\kappa_i\)</span> (kappa) the concentration; a larger <span class="math inline">\(\kappa_i\)</span> means a straighter path.</p></li></ol></aside></section>
+<section id="two-layers-a-hidden-chain-and-what-we-see" class="slide level2">
+<h2>Two layers: a hidden chain and what we see</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/two-layers-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · after Klappstein, AniMove 2025</span></p>
+<p>The <strong>state process</strong> is a Markov chain that we never observe. The <strong>observation process</strong> turns each state into data: here a step and a turn, but it could be dive depth, acceleration or heart rate<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn2"><p><span class="math inline">\(S_t\)</span>: the hidden state at time <span class="math inline">\(t\)</span>. <span class="math inline">\(Z_t\)</span>: what is observed at time <span class="math inline">\(t\)</span>, for example the step length and the turning angle. <span class="math inline">\(\Gamma\)</span> (capital gamma): the transition matrix, the probabilities of going from one state to the next. Arrows show what depends on what: <span class="math inline">\(Z_t\)</span> depends only on <span class="math inline">\(S_t\)</span>.</p></li></ol></aside></section>
 <section id="the-story-simulated" class="slide level2">
 <h2>The story, simulated</h2>
 
 <img data-src="slides_files/figure-revealjs/unnamed-chunk-3-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · simulated data</span></p>
-<p>Teal: an encamped state, short steps and random turns. Red: a travelling state, long and directed. The HMM sees only the path and has to work out the colours.</p>
+<p>Teal: an encamped state, short steps and random turns. Red: a moving state, long and directed. The HMM sees only the path and has to work out the colours.</p>
 </section>
+<section id="the-transition-matrix" class="slide level2">
+<h2>The transition matrix</h2>
+<p><span class="math display">\[\Gamma = \begin{pmatrix} \gamma_{11} &amp; \gamma_{12} \\ \gamma_{21} &amp; \gamma_{22} \end{pmatrix},
+\qquad \gamma_{ij} = \Pr(S_t = j \mid S_{t-1} = i)\]</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/transition-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
+<p>Each row adds up to 1, so <span class="math inline">\(K\)</span> states need <span class="math inline">\(K(K-1)\)</span> free numbers. A bout lasts on average <span class="math inline">\(1/(1-\gamma_{ii})\)</span> steps: 7.8 hours moving. The model predicts many 1-hour moving bouts; the decoded track has less than half as many<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn3"><p><span class="math inline">\(\Gamma\)</span> (capital gamma): the transition matrix. <span class="math inline">\(\gamma_{ij}\)</span>: the probability that an animal in state <span class="math inline">\(i\)</span> at one step is in state <span class="math inline">\(j\)</span> at the next; <span class="math inline">\(\gamma_{ii}\)</span>: the probability of staying. <span class="math inline">\(\Pr\)</span>: probability; <span class="math inline">\(\mid\)</span>: “given”. <span class="math inline">\(S_t\)</span>: the state at time <span class="math inline">\(t\)</span>. <span class="math inline">\(K\)</span>: the number of states. The model’s bout lengths follow a geometric distribution with mean <span class="math inline">\(1/(1-\gamma_{ii})\)</span>.</p></li></ol></aside></section>
 <section id="what-you-get-out" class="slide level2">
 <h2>What you get out</h2>
 <ul>
-<li><strong>State-dependent parameters</strong> — e.g.&nbsp;state 1: mean step 40 m, turning angles ~uniform; state 2: mean step 600 m, angles concentrated at 0</li>
-<li><strong>Transition probability matrix</strong> <span class="math inline">\(\Gamma\)</span> — and from it the expected <strong>dwell time</strong> in each state, <span class="math inline">\(1/(1-\gamma_{ii})\)</span></li>
+<li><strong>State-dependent parameters</strong> — e.g.&nbsp;state 1: mean step 40 m, turning angles nearly uniform; state 2: mean step 600 m, angles concentrated at 0</li>
+<li><strong>Transition probability matrix</strong> <span class="math inline">\(\Gamma\)</span> — and from it the expected <strong>dwell time</strong> in each state, <span class="math inline">\(1/(1-\gamma_{ii})\)</span><sup>1</sup></li>
 <li><strong>The most likely state sequence</strong> (Viterbi) — one label per step</li>
 <li><strong>State probabilities</strong> per step — the honest version, with uncertainty</li>
 </ul>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a>m <span class="ot">&lt;-</span> momentuHMM<span class="sc">::</span><span class="fu">fitHMM</span>(data, <span class="at">nbStates =</span> <span class="dv">2</span>,</span>
 <span id="cb1-2"><a></a>        <span class="at">dist =</span> <span class="fu">list</span>(<span class="at">step =</span> <span class="st">"gamma"</span>, <span class="at">angle =</span> <span class="st">"vm"</span>),</span>
-<span id="cb1-3"><a></a>        <span class="at">Par0 =</span> <span class="fu">list</span>(<span class="at">step  =</span> <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">400</span>, <span class="dv">20</span>, <span class="dv">400</span>),   <span class="co"># means, then sds</span></span>
-<span id="cb1-4"><a></a>                    <span class="at">angle =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="dv">2</span>)))            <span class="co"># concentrations</span></span>
-<span id="cb1-5"><a></a><span class="fu">viterbi</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</section>
+<span id="cb1-3"><a></a>        <span class="at">Par0 =</span> <span class="fu">list</span>(<span class="at">step  =</span> <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">400</span>, <span class="dv">20</span>, <span class="dv">400</span>,    <span class="co"># means, then sds</span></span>
+<span id="cb1-4"><a></a>                              <span class="fl">0.01</span>, <span class="fl">0.001</span>),        <span class="co"># zero-masses</span></span>
+<span id="cb1-5"><a></a>                    <span class="at">angle =</span> <span class="fu">c</span>(<span class="fl">0.5</span>, <span class="dv">2</span>)))            <span class="co"># concentrations</span></span>
+<span id="cb1-6"><a></a><span class="fu">viterbi</span>(m)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<aside><ol class="aside-footnotes"><li id="fn4"><p><span class="math inline">\(\Gamma\)</span> (capital gamma): the transition matrix. <span class="math inline">\(\gamma_{ii}\)</span>: the probability of staying in state <span class="math inline">\(i\)</span> from one step to the next. <span class="math inline">\(1/(1-\gamma_{ii})\)</span>: the expected number of steps in a row in state <span class="math inline">\(i\)</span>.</p></li></ol></aside></section>
+<section id="how-the-model-is-fitted" class="slide level2">
+<h2>How the model is fitted</h2>
+<p><span class="math display">\[L(\Gamma, \theta, \delta) = \delta \, P(z_1) \, \Gamma \, P(z_2) \, \Gamma \cdots \Gamma \, P(z_T) \, \mathbf{1}\]</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/starts-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
+<p>The likelihood adds up every possible sequence of hidden states, one step at a time. The optimiser climbs it from your starting values. From 40 random starts, only 13 reached the top. 23 others got stuck with one state doing all the work (mean step 277 m) and the other state left empty<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn5"><p><span class="math inline">\(L\)</span>: the likelihood, how probable the observed data are for given parameters. <span class="math inline">\(\Gamma\)</span> (capital gamma): the transition matrix. <span class="math inline">\(\theta\)</span> (theta): the parameters of the state-dependent distributions. <span class="math inline">\(\delta\)</span> (delta): the probability of each state at the first step. <span class="math inline">\(P(z_t)\)</span>: a diagonal matrix with the density of observation <span class="math inline">\(z_t\)</span> under each state. <span class="math inline">\(T\)</span>: the number of steps. <span class="math inline">\(\mathbf{1}\)</span>: a column of ones, which adds up the states at the end. Computing it this way is the forward algorithm.</p></li></ol></aside></section>
 <section id="two-states-in-real-buffalo" class="slide level2">
 <h2>Two states in real buffalo</h2>
 
 <img data-src="slides_files/figure-revealjs/unnamed-chunk-4-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
 <p>Cilla and Toni, hourly. Grey: all their steps. Coloured: the two fitted state distributions, weighted by how often each state occurs; dashed: their sum.</p>
 </section>
+<section id="two-ways-to-decode-the-states" class="slide level2">
+<h2>Two ways to decode the states</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/decoding-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
+<p><strong>Local</strong> decoding gives every hour a probability of each state, <span class="math inline">\(\Pr(S_t = j \mid z_1, \dots, z_T)\)</span><sup>1</sup>. <strong>Global</strong> decoding (Viterbi) gives the single most likely sequence. They agree on 99% of hours, but 11% fall in the grey band: a hard label hides that doubt.</p>
+<aside><ol class="aside-footnotes"><li id="fn6"><p><span class="math inline">\(S_t\)</span>: the state at hour <span class="math inline">\(t\)</span>; <span class="math inline">\(j\)</span>: one of the states. <span class="math inline">\(z_1, \dots, z_T\)</span>: all the observations of the track, from the first to the last (<span class="math inline">\(T\)</span>). <span class="math inline">\(\Pr(\dots \mid \dots)\)</span>: the probability of the first part given the second. Computed with the forward-backward algorithm; Viterbi is a different algorithm.</p></li></ol></aside></section>
 <section id="why-the-markov-part-matters" class="slide level2">
 <h2>Why the Markov part matters</h2>
 <p>A clustering method looks at each step in isolation. An HMM knows that <strong>behaviour persists</strong>: an animal that was resting is probably still resting.</p>
 <ul>
-<li>This borrows strength across time and produces far less “flickering” between states</li>
+<li>This borrows strength across time, so the labels flicker less (next slide)</li>
 <li>The transition matrix is itself biology: how long does a foraging bout last?</li>
 <li>Transitions can depend on covariates: <em>is the animal more likely to start travelling when NDVI is low?</em></li>
 </ul>
@@ -295,25 +379,24 @@ Giuliano Colosimo
 <h2>Flicker versus persistence</h2>
 
 <img data-src="slides_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
-<p>The same steps labelled two ways: a fixed threshold (dashed line) switches 35 times; the HMM, which knows that behaviour persists, 27 times.</p>
+<p>The same steps labelled two ways: a fixed threshold (dashed line) switches 35 times; the HMM, which knows that behaviour persists, 27 times. The encamped state is short-lived (stay 0.55, slide 9), so short encamped bouts remain.</p>
 </section>
 <section id="quiz" class="slide level2">
 <h2>Quiz</h2>
 <div class="quiz">
-<p>An HMM fitted to hourly buffalo data returns two states: state 1 with mean step 45 m, state 2 with mean step 780 m. The diagonal of the transition matrix is 0.93 and 0.86. What is the expected dwell time in state 2?</p>
+<p>On slide 9, Cilla and Toni (hourly fixes) have stay probabilities 0.55 (encamped) and 0.87 (moving). What is the expected dwell time in the encamped state?</p>
 <ul class="task-list">
-<li><label><input type="checkbox">0.86 hours</label></li>
-<li><label><input type="checkbox" checked="">About 7 hours</label></li>
-<li><label><input type="checkbox">14 hours</label></li>
+<li><label><input type="checkbox">0.55 hours</label></li>
+<li><label><input type="checkbox" checked="">About 2 hours</label></li>
+<li><label><input type="checkbox">About 8 hours</label></li>
 <li><label><input type="checkbox">Cannot be determined from the transition matrix alone</label></li>
 </ul>
 <div class="quiz-feedback">
-<p>For a Markov chain the expected number of consecutive steps in state <span class="math inline">\(i\)</span> is <span class="math inline">\(1/(1-\gamma_{ii})\)</span>. Here <span class="math inline">\(1/(1-0.86) \approx 7.1\)</span> steps, and since steps are hourly, <strong>about 7 hours</strong>.</p>
-<p>State 1 gives <span class="math inline">\(1/(1-0.93) \approx 14\)</span> steps, i.e.&nbsp;~14 hours — plausibly the resting/ruminating state.</p>
-<p>Note two things. First, the dwell time depends on the <strong>sampling interval</strong>: the same animal sampled every 2 hours would give a different <span class="math inline">\(\gamma_{ii}\)</span> but a similar dwell time in hours. Second, this is a real, checkable prediction — if the model says foraging bouts last 7 hours and you know from direct observation they last 45 minutes, the model is telling you your states are not what you think.</p>
+<p>For a Markov chain the expected number of consecutive steps in state <span class="math inline">\(i\)</span> is <span class="math inline">\(1/(1-\gamma_{ii})\)</span><sup>1</sup>. Here <span class="math inline">\(1/(1-0.55) \approx 2.2\)</span> steps of one hour: <strong>about 2 hours</strong>. The moving state gives about 8 hours. A 2-hour encamped state is a pause, not a night’s rest.</p>
+<p>The dwell time depends on the <strong>sampling interval</strong>: sampled every 2 hours, the same animal misses its short bouts and seems to stay longer in each state (section 3). It is also a checkable prediction: if you know from observation how long a behaviour lasts, compare it with this number.</p>
 </div>
 </div>
-</section></section>
+<aside><ol class="aside-footnotes"><li id="fn7"><p><span class="math inline">\(\gamma_{ii}\)</span>: the probability of staying in state <span class="math inline">\(i\)</span> from one hour to the next (0.55 for the encamped state). <span class="math inline">\(\approx\)</span>: approximately equal to.</p></li></ol></aside></section></section>
 <section>
 <section id="why-not-just-a-threshold" class="title-slide slide level1 center" data-background-color="#14525a">
 <h1>2 · Why not just a threshold?</h1>
@@ -323,13 +406,29 @@ Giuliano Colosimo
 <h2>Three things a threshold cannot do</h2>
 <ol type="1">
 <li><strong>Quantify uncertainty</strong> — an HMM gives every step a <em>probability</em> of being in each state, not a hard label. Steps near the boundary are honestly ambiguous</li>
-<li><strong>Use persistence</strong> — behaviour lasts; the transition matrix lets neighbouring steps inform each other, so a single slow step in the middle of a journey is not labelled “resting”</li>
+<li><strong>Use persistence</strong> — behaviour lasts; the transition matrix lets neighbouring steps inform each other, so one slow step during a long journey is less likely to be labelled “resting”</li>
 <li><strong>Explain switching</strong> — covariates on the transition probabilities ask <em>when</em> and <em>where</em> animals change behaviour</li>
 </ol>
 <div class="keyidea">
 <p>In Session 4 the buffalo’s hourly speeds had no valley to cut at. That is exactly the situation an HMM was built for.</p>
 </div>
 </section>
+<section id="covariates-on-the-switching" class="slide level2">
+<h2>Covariates on the switching</h2>
+<p><span class="math display">\[\gamma_{12}^{(t)} = \frac{\exp(\eta^{(t)})}{1 + \exp(\eta^{(t)})}, \qquad
+\eta^{(t)} = \beta_0 + \beta_1 \cos\Big(\frac{2\pi h_t}{24}\Big) + \beta_2 \sin\Big(\frac{2\pi h_t}{24}\Big)\]</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/switching-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank) · band: 95% confidence interval</span></p>
+<p>The model estimates the <span class="math inline">\(\beta\)</span>s, not <span class="math inline">\(\Gamma\)</span> directly. The cosine and sine make 23:00 a neighbour of 00:00. Buffalo stop moving most often around 04:00 and least often around 16:00; the chance of starting varies less<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn8"><p><span class="math inline">\(\gamma_{12}^{(t)}\)</span>: the probability of switching from state 1 (encamped) to state 2 (moving) at time <span class="math inline">\(t\)</span>; <span class="math inline">\(\gamma_{21}^{(t)}\)</span> is built the same way, with its own three <span class="math inline">\(\beta\)</span>s. <span class="math inline">\(\eta^{(t)}\)</span> (eta): the logit of that probability; it can be any number, and the fraction on the left turns it back into a probability between 0 and 1. <span class="math inline">\(\exp\)</span>: 2.718 to the power in brackets. <span class="math inline">\(\beta_0, \beta_1, \beta_2\)</span>: coefficients estimated from the data. <span class="math inline">\(h_t\)</span>: local hour at time <span class="math inline">\(t\)</span>; <span class="math inline">\(2\pi h_t/24\)</span>: that hour as an angle on a 24-hour clock (<span class="math inline">\(\pi\)</span>: 3.1416).</p></li></ol></aside></section>
 <section id="a-diel-rhythm-estimated" class="slide level2">
 <h2>A diel rhythm, estimated</h2>
 <p>For two Kruger buffalo, a 2-state HMM with a daily cosinor on the transitions (hourly fixes, local time):</p>
@@ -356,33 +455,88 @@ Giuliano Colosimo
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">05:00</td>
-<td style="text-align: right;">~0.69</td>
+<td style="text-align: right;">about 0.69</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">11:00</td>
-<td style="text-align: right;">~0.80</td>
+<td style="text-align: right;">about 0.80</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">15:00–18:00</td>
-<td style="text-align: right;">~0.86</td>
+<td style="text-align: right;">about 0.86</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">23:00</td>
-<td style="text-align: right;">~0.78</td>
+<td style="text-align: right;">about 0.78</td>
 </tr>
 </tbody>
 </table>
 </div></div>
 <div class="fragment">
 <div class="keyidea">
-<p>The covariate is on the <strong>switching</strong>, not on the step lengths: the buffalo do not walk differently in the afternoon, they are more likely to <em>be</em> walking. You fit this model in today’s practical.</p>
+<p>The covariate is on the <strong>switching</strong>, not on the step lengths: the model assumes the buffalo walk the same way all day, and are only more likely to <em>be</em> walking in the afternoon. The slide <em>Simulate, then compare</em> checks that assumption. You fit this model in today’s practical.</p>
 </div>
 </div>
-</section></section>
+</section>
+<section id="covariates-on-the-movement-itself" class="slide level2">
+<h2>Covariates on the movement itself</h2>
+<p><span class="math display">\[L_t \mid \{S_t = j\} \sim \text{gamma}\big(\mu_j^{(t)}, \sigma_j\big), \qquad
+\mu_j^{(t)} = \exp\big(\beta_0^{(j)} + \beta_1^{(j)} x_t\big)\]</span></p>
+<ul>
+<li>On <span class="math inline">\(\Gamma\)</span>, a covariate asks <strong>which</strong> behaviour the animal is in: is it more likely to be moving?</li>
+<li>On the step distribution, it asks <strong>how</strong> the animal moves within a behaviour: are its steps longer?</li>
+<li>Cilla and distance to water: her long-run share of time in the moving state rises from 0.65 at the water to 0.79 at 13 km (AIC 7 points better than no covariate), but we find no sign that her speed within each state changes (AIC 3 points worse than no covariate)<sup>1</sup></li>
+</ul>
+<div class="keyidea">
+<p>If movement changes a lot within a state, is it still one behaviour?</p>
+</div>
+<aside><ol class="aside-footnotes"><li id="fn9"><p><span class="math inline">\(L_t\)</span>: the step length at time <span class="math inline">\(t\)</span>. <span class="math inline">\(\sim\)</span>: “is drawn from”. <span class="math inline">\(S_t = j\)</span>: the animal is in state <span class="math inline">\(j\)</span>. <span class="math inline">\(\mu_j^{(t)}\)</span>, <span class="math inline">\(\sigma_j\)</span> (mu, sigma): the mean and standard deviation of step length in state <span class="math inline">\(j\)</span>; the mean now changes over time. <span class="math inline">\(x_t\)</span>: a covariate at time <span class="math inline">\(t\)</span>, such as distance to water. <span class="math inline">\(\beta_0^{(j)}\)</span>, <span class="math inline">\(\beta_1^{(j)}\)</span>: coefficients for state <span class="math inline">\(j\)</span>. <span class="math inline">\(\exp\)</span> keeps the mean positive.</p></li></ol></aside></section></section>
 <section>
 <section id="where-it-goes-wrong" class="title-slide slide level1 center" data-background-color="#14525a">
 <h1>3 · Where it goes wrong</h1>
 
+</section>
+<section id="four-assumptions" class="slide level2">
+<h2>Four assumptions</h2>
+<table class="caption-top">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Assumption</th>
+<th style="text-align: left;">Usually true?</th>
+<th style="text-align: left;">What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Regular time steps</strong></td>
+<td style="text-align: left;">Only after cleaning</td>
+<td style="text-align: left;">Resample (Session 3): one ID per burst, or short gaps as <code>NA</code> rows</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>A few discrete behaviours</strong></td>
+<td style="text-align: left;">An approximation</td>
+<td style="text-align: left;">Few states, described by their parameters</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Independent steps, given the state</strong></td>
+<td style="text-align: left;">Rarely</td>
+<td style="text-align: left;">Check residual autocorrelation; covariates; autoregressive HMMs</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>The state depends only on the last state</strong></td>
+<td style="text-align: left;">Rarely</td>
+<td style="text-align: left;">Covariates on the switching; semi-Markov or higher-order models</td>
+</tr>
+</tbody>
+</table>
+<div class="keyidea">
+<p>No real animal meets all four. The question is whether the departures matter for <strong>your</strong> question, and the only way to know is to check the fitted model.</p>
+</div>
 </section>
 <section id="problem-1-irregular-sampling" class="slide level2">
 <h2>Problem 1 — irregular sampling</h2>
@@ -390,22 +544,34 @@ Giuliano Colosimo
 <ul>
 <li>Feed them irregular data and the step-length distribution mixes intervals; the model interprets a long gap as fast movement</li>
 <li>“Solutions” that are not solutions: interpolating to a regular grid invents data and biases the state distributions</li>
-<li>Real solutions: resample and accept the data loss (Session 3); or use a <strong>continuous-time</strong> model (<code>ctmm</code>, <code>momentuHMM</code> with <code>crawlWrap</code>)</li>
+<li>Real solutions: resample and accept the data loss, splitting the track at each gap into bursts, one ID per burst (Session 3, today’s practical); short gaps can instead stay in the data as <code>NA</code> rows. Or fit a state-space model and run the HMM on several plausible regular tracks, then combine them (<code>crawlWrap</code>, <code>MIfitHMM</code>: McClintock 2017)</li>
 </ul>
 <div class="keyidea">
 <p>This is why the bat dataset cannot be given an HMM: 165 bursts with a median of 4 fixes cannot inform a transition matrix (Session 3).</p>
 </div>
 </section>
+<section id="the-same-animal-five-time-steps" class="slide level2">
+<h2>The same animal, five time steps</h2>
+
+<img data-src="slides_files/figure-revealjs/time-step-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · simulated data, after Michelot &amp; Storey (2025)</span></p>
+<p>One simulated animal with known bouts (dashed), sampled every 10 to 120 minutes. Coarser fixes miss short bouts and blur turns: <strong>every</strong> estimate depends on the time step. Compare HMMs only at the same interval.</p>
+</section>
 <section id="problem-2-how-many-states" class="slide level2">
 <h2>Problem 2 — how many states?</h2>
 <ul>
-<li>AIC and BIC <strong>almost always prefer more states</strong>. They are answering “which model fits best”, not “which states are real behaviours”</li>
-<li>With enough data, 4 and 5 states will beat 2 and 3 every time</li>
+<li>In real data, AIC and BIC <strong>often prefer more states</strong>: the model is wrong in other ways (daily rhythm, autocorrelation, differences between animals), and each extra state soaks up some of that misfit. They answer “which model fits best”, not “which states are real behaviours”</li>
+<li>With enough data, 4 and 5 states will usually beat 2 and 3</li>
 <li>Extra states often capture <strong>outliers</strong>, or the shape of the step-length distribution, not behaviour</li>
 </ul>
 <div class="keyidea">
 <p>Choose the number of states from <strong>biology and the question</strong>, then check the fit. Pseudo-residuals and state-dependent distribution plots tell you far more than a table of AICs. Two or three states are almost always enough for what a tracking dataset can actually resolve.</p>
 </div>
+</section>
+<section id="aic-keeps-falling" class="slide level2">
+<h2>AIC keeps falling</h2>
+
+<img data-src="slides_files/figure-revealjs/n-states-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
+<p>Cilla and Toni: every extra state lowers AIC. The four states overlap, and all four last about 2 hours. More states fit the <strong>shape</strong> of the data; they are not more behaviours (Pohle et al.&nbsp;2017).</p>
 </section>
 <section id="quiz-1" class="slide level2">
 <h2>Quiz</h2>
@@ -418,9 +584,8 @@ Giuliano Colosimo
 <li><label><input type="checkbox">Average the predictions across all four</label></li>
 </ul>
 <div class="quiz-feedback">
-<p>AIC will keep improving because extra states always fit the shape of the data better — they mop up outliers and the tails of the step-length distribution. That is a statement about the flexibility of mixture models, not about the animal’s ethogram.</p>
-<p>The defensible procedure: decide how many behavioural modes your data could plausibly <em>resolve</em> given the sampling interval, fit that model, and then <strong>check</strong> it — pseudo-residuals, state-dependent densities against the data, and dwell times against what you know about the species.</p>
-<p>If a 4-state model gives you two states with nearly identical parameters, that is the model telling you it has run out of behaviour to find. Report the simpler one, and say why.</p>
+<p>AIC keeps improving because the 2-state model misses structure in the data, and each extra state absorbs some of it: outliers, the tails of the step-length distribution, the daily rhythm. That is not a count of behaviours.</p>
+<p>Decide how many behavioural modes your data could <strong>resolve</strong> at this sampling interval, fit that model, then <strong>check</strong> it: pseudo-residuals, densities against the data, dwell times against what you know. If two states have nearly identical parameters, the model has run out of behaviour to find.</p>
 </div>
 </div>
 </section>
@@ -445,9 +610,8 @@ Giuliano Colosimo
 <li><label><input type="checkbox">A larger sample of animals</label></li>
 </ul>
 <div class="quiz-feedback">
-<p>The model returns <em>state 1</em>, not <em>foraging</em>. Short steps with unstructured turning angles are consistent with foraging — and equally with resting, ruminating, sheltering from heat, a collar that fell off, and an animal that has died. At 15 m, a good part of the apparent movement is GPS error.</p>
-<p>To turn the label into a measurement you need something outside the trajectory: accelerometer or activity data, direct observation, known diel patterns, or a validation subset with ground-truthed behaviour.</p>
-<p>Where you have none, the honest write-up describes states <strong>by their parameters</strong> — “a low-displacement state (mean step 15 m, dwell time ~14 h)” — and discusses the plausible behaviours without asserting one.</p>
+<p>The model returns <em>state 1</em>, not <em>foraging</em>. Short steps with random turns also fit resting, ruminating, sheltering from heat, a dropped collar or a dead animal; at 15 m, much of the movement is GPS error.</p>
+<p>You need evidence from outside the track: accelerometers, direct observation, known daily patterns. Without it, describe the state <strong>by its parameters</strong>: “a low-displacement state (mean step 15 m)”.</p>
 </div>
 </div>
 </section>
@@ -462,9 +626,105 @@ Giuliano Colosimo
 </section>
 <section id="what-checking-looks-like" class="slide level2">
 <h2>What checking looks like</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
+<p>The two-state buffalo model. Each pseudo-residual is <span class="math inline">\(\Phi^{-1}\big(F(z_t)\big)\)</span><sup>1</sup>. Points on the line mean the model describes the data; the bent tails of the step residuals say two states do not capture the full range of step lengths.</p>
+<aside><ol class="aside-footnotes"><li id="fn10"><p><span class="math inline">\(z_t\)</span>: the observation at time <span class="math inline">\(t\)</span>. <span class="math inline">\(F(z_t)\)</span>: the probability, under the fitted model and given the observations before it (<span class="math inline">\(z_1, \dots, z_{t-1}\)</span>), of a value at most as large as <span class="math inline">\(z_t\)</span>. <span class="math inline">\(\Phi^{-1}\)</span> (inverse phi): turns that probability into a standard normal value. If the model is right, the pseudo-residuals are standard normal and independent.</p></li></ol></aside></section>
+<section id="steps-remember-each-other" class="slide level2">
+<h2>Steps remember each other</h2>
 
-<img data-src="slides_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
-<p>The two-state buffalo model. Points on the line mean the model describes the data; the bent tails of the step residuals say two states do not capture the full range of step lengths.</p>
+<img data-src="slides_files/figure-revealjs/memory-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
+<p>The model assumes steps are independent once you know the state. Here the residuals still remember the previous hour and the same hour yesterday: the two states do not capture the daily rhythm.</p>
+</section>
+<section id="simulate-then-compare" class="slide level2">
+<h2>Simulate, then compare</h2>
+
+<img data-src="slides_files/figure-revealjs/sim-check-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank)</span></p>
+<p>Grey: simulated from the 2-state model; teal: with the hour on the switching; red: the real buffalo. Both miss how much one hour predicts the next. Afternoon steps are 2.5 times the night ones; with the hour on the switching the model reaches only 1.2. Even within the moving state they are 1.4 times longer.</p>
+</section>
+<section id="six-buffalo-six-dwell-times" class="slide level2">
+<h2>Six buffalo, six dwell times</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/six-dwell-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · data: Kruger buffalo, Getz et al.&nbsp;(Movebank) · lines: 95% confidence intervals</span></p>
+<p>Here: six separate models. A <strong>random effect</strong> fits one model for all six and lets each animal differ from the population, <span class="math inline">\(\eta_i = (\beta_0 + \alpha_i) + \beta_1 x\)</span> with <span class="math inline">\(\alpha_i \sim N(0, \sigma^2)\)</span>, estimating how much they differ<sup>1</sup>.</p>
+<aside><ol class="aside-footnotes"><li id="fn11"><p><span class="math inline">\(\eta_i\)</span> (eta): a parameter of animal <span class="math inline">\(i\)</span> on the logit scale (as on the slide <em>Covariates on the switching</em>), for example a transition probability. <span class="math inline">\(\beta_0\)</span>, <span class="math inline">\(\beta_1\)</span>: the population intercept and slope; <span class="math inline">\(x\)</span>: a covariate. <span class="math inline">\(\alpha_i\)</span> (alpha): how far animal <span class="math inline">\(i\)</span> is from the population. <span class="math inline">\(\sim N(0, \sigma^2)\)</span>: drawn from a normal distribution with mean 0 and variance <span class="math inline">\(\sigma^2\)</span> (sigma squared), estimated from the data.</p></li></ol></aside></section>
+<section id="non-linear-effects-splines" class="slide level2">
+<h2>Non-linear effects: splines</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="slides_files/figure-revealjs/splines-1.png" class="quarto-figure quarto-figure-center" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><span class="credit">Figure produced with own R code · simulated data</span></p>
+<p>A spline adds up simple bumps: <span class="math inline">\(f(x) = \sum_k w_k \psi_k(x)\)</span><sup>1</sup>. A penalty <span class="math inline">\(\lambda\)</span> sets how wiggly the sum may be. <code>hmmTMB</code> estimates it from the data, and writes a random effect the same way: <code>s(ID, bs = "re")</code>.</p>
+<aside><ol class="aside-footnotes"><li id="fn12"><p><span class="math inline">\(f(x)\)</span>: the effect of covariate <span class="math inline">\(x\)</span>, for example on a transition probability. <span class="math inline">\(\psi_k\)</span> (psi): the <span class="math inline">\(k\)</span>-th bump, a basis function; the bumps are the same in both panels. <span class="math inline">\(w_k\)</span>: its weight, estimated. Thin teal lines: each bump times its weight, <span class="math inline">\(w_k \psi_k(x)\)</span>. <span class="math inline">\(\sum_k\)</span>: the sum over all bumps (thick red line). <span class="math inline">\(\lambda\)</span> (lambda): the smoothing penalty; a larger <span class="math inline">\(\lambda\)</span> forces the weights to change steadily from one bump to the next.</p></li></ol></aside></section>
+<section id="hmms-in-r" class="slide level2">
+<h2>HMMs in R</h2>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: center;"><code>moveHMM</code></th>
+<th style="text-align: center;"><code>momentuHMM</code></th>
+<th style="text-align: center;"><code>hmmTMB</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Covariates on switching</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Covariates on movement</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Location error, gaps (multiple imputation)</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+<td style="text-align: center;"></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Random effects</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">partly</td>
+<td style="text-align: center;">✓</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Penalised splines (smoothness estimated)</td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;"></td>
+<td style="text-align: center;">✓</td>
+</tr>
+</tbody>
+</table>
+<div class="keyidea">
+<p><strong>A workflow</strong>: start with 2 states and no covariates. Add one state or one covariate at a time. Stop when the fit becomes unstable or the states stop making sense.</p>
+</div>
 </section></section>
 <section>
 <section id="the-frontier" class="title-slide slide level1 center" data-background-color="#14525a">
@@ -541,6 +801,19 @@ Giuliano Colosimo
 <p>Held-out <em>segments</em> from the <em>same</em> birds share each bird’s idiosyncrasies — tag placement, body size, local conditions — so the test is not independent. Performance typically drops, sometimes sharply, on new individuals, seasons or colonies. Validate with whole individuals (and ideally whole sites) left out, exactly as for the habitat-selection models of Session 7.</p>
 </div>
 </div>
+</section>
+<section id="where-to-read-more" class="slide level2">
+<h2>Where to read more</h2>
+<ul>
+<li><strong>A first introduction</strong>: Langrock et al.&nbsp;(2012) <em>Ecology</em> 93:2336</li>
+<li><strong>The package</strong>: McClintock &amp; Michelot (2018) <em>Methods Ecol. Evol.</em> 9:1518</li>
+<li><strong>How many states?</strong>: Pohle et al.&nbsp;(2017) <em>JABES</em> 22:270</li>
+<li><strong>Location error and gaps</strong>: McClintock (2017) <em>JABES</em> 22:249</li>
+<li><strong>Pitfalls</strong>: Glennie et al.&nbsp;(2023) <em>Methods Ecol. Evol.</em> 14:43</li>
+<li><strong>The time step matters</strong>: Michelot &amp; Storey (2025) arXiv:2510.03958</li>
+<li><strong>Random effects and splines</strong>: Michelot (2025) hmmTMB, <em>J. Stat. Softw.</em> 114(5)</li>
+</ul>
+<p><span class="credit">The HMM material in this session follows Natasha Klappstein’s module (slides adapted from Théo Michelot), AniMove summer school 2025</span></p>
 </section></section>
 <section>
 <section id="the-course-in-one-slide" class="title-slide slide level1 center" data-background-color="#14525a">
@@ -613,6 +886,7 @@ Giuliano Colosimo
 
 
 </section></section>
+
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <p><img src="../../assets/figures/Tor-Vergata_logo_cmyk.png" class="slide-logo"></p>
