@@ -1339,16 +1339,20 @@ P(\text{step } j \text{ chosen}) =
          :::
 
        How it works in class
-       - The question slide shows a QR code (click it to enlarge), the number
-         of votes and a live bar behind each option. Voting opens when the
-         slide is shown and closes when you move forward.
+       - The question slide shows a QR code (click it to enlarge; any key
+         closes it), the number of votes and a live bar behind each option.
+         Voting opens when the slide is shown and closes when you move forward.
+         Votes cast while it was open are kept: later taps do not change them.
        - The answer slide shows the explanation only if the correct option(s)
          got at least half of the votes; otherwise the slide stays blank.
-         Press A on the answer slide to show it anyway.
-       - Going back to a question within 20 minutes shows the closed result,
-         with a button to reopen voting. Later, voting starts afresh.
+         With no votes at all it is shown. Press A to show it anyway (also
+         from the speaker view).
+       - Going back to a question shows its closed result, with a button to
+         reopen voting (votes already cast stay counted). Going back to the
+         title slide drops any vote still open, e.g. a test before class.
        - Without Firebase (no config, or no internet) answer slides behave
-         like ordinary slides.
+         like ordinary slides, and so they do for anyone who did not run the
+         vote in that browser (students revising later).
     ---------------------------------------------------------------- -->
     <style>
     .reveal div.quiz.poll {
@@ -1391,6 +1395,7 @@ P(\text{step } j \text{ chosen}) =
     }
     .reveal .poll-panel .poll-qr svg { display: block; width: 100%; height: 100%; }
     .reveal .poll-panel .poll-qr.poll-no-qr { cursor: default; font-size: 0.6em; overflow-wrap: anywhere; }
+    .reveal .poll-panel .poll-num,
     .reveal .poll-panel .poll-total { font-weight: 700; }
     .reveal .poll-panel .poll-state { opacity: 0.75; }
     .reveal .poll-panel button.poll-reopen {
@@ -1436,39 +1441,70 @@ P(\text{step } j \text{ chosen}) =
     (function () {
       "use strict";
       var C = window.POLL_CONFIG || {};
-      var KEEP_OPEN = 3 * 3600e3;     // an open round older than this is stale
-      var KEEP_CLOSED = 20 * 60e3;    // back to a question within this time: show the closed result
-      var CONNECT_TIMEOUT = 10e3;     // no answer from Firebase by then: behave like ordinary slides
+      var KEEP_OPEN = 10 * 60e3;          // an open round is resumed for this long (a reload, a step back)
+      var STALE = 10 * 60e3;              // rounds untouched for this long are dropped when the deck opens
+      var KEEP_CLOSED = 20 * 60e3;        // back to a question within this time: show its closed result
+      var KEEP_CLOSED_AHEAD = 2 * 60e3;   // ... but arriving from an earlier slide, only within this time
+      var REAL_ROUND = 30e3;              // shorter than this and without votes: the slide was only passed by
+      var CONNECT_TIMEOUT = 10e3;         // no answer from Firebase by then: behave like ordinary slides
       var ID = /^s\d{1,2}-q\d{1,2}$/;
 
-      var polls = {};       // id -> question slide parts
-      var votes = {};       // id -> votes as stored in Firebase: {uid: {c: "B", t: server ms}}
-      var memory = {};      // rounds, if localStorage is unavailable
-      var forced = {};      // id -> true when A was pressed on the answer slide
-      var offset = 0;       // server clock minus this computer's clock, ms
-      var mode = "off";     // "off", "connecting" or "live"
+      var polls = {};         // id -> question slide parts
+      var votes = {};         // id -> votes as stored in Firebase: {uid: {c: "B", t: server ms}}
+      var memory = {};        // storage, if localStorage is unavailable
+      var offset = 0;         // server clock minus this computer's clock, ms
+      var offsetKnown = false;
+      var mode = "off";       // "off", "connecting" or "live"
       var connected = false;
       var started = false;
+      var zoomed = null;
 
-      // A deck inside the speaker view (or any other frame) only displays:
-      // opening and closing voting is left to the main window.
+      // A deck inside the speaker view (or any other frame) does not open or
+      // close voting by moving between slides: the main window does that.
       var passive = window.self !== window.top || /[?&]receiver/.test(location.search);
+      var prefix = "animtrack-poll:" + location.pathname + ":";
 
-      // ---- rounds: when voting opened and closed, in this computer's clock ----
-      function storeKey(id) { return "animtrack-poll:" + location.pathname + ":" + id; }
+      // ---- storage (shared by the main window and the speaker view) ----
+      function getItem(k) {
+        try { return localStorage.getItem(k); } catch (e) { return k in memory ? memory[k] : null; }
+      }
+      function setItem(k, v) {
+        memory[k] = v;
+        try { localStorage.setItem(k, v); } catch (e) {}
+      }
+      function removeItem(k) {
+        delete memory[k];
+        try { localStorage.removeItem(k); } catch (e) {}
+      }
+      function dropStale() {
+        var now = Date.now();
+        Object.keys(polls).forEach(function (id) {
+          var r = load(id);
+          if (r && now - (r.close || r.open) > STALE) { removeItem(prefix + id); removeItem(prefix + id + ":forced"); }
+        });
+      }
+
+      // ---- rounds: when voting opened and closed (this computer's clock) and
+      // the votes cast in between, kept so that later taps cannot change them ----
       function load(id) {
-        try { var v = localStorage.getItem(storeKey(id)); if (v) return JSON.parse(v); } catch (e) {}
-        return memory[id] || null;
+        var v = getItem(prefix + id);
+        if (!v) return null;
+        try { return JSON.parse(v); } catch (e) { return null; }
       }
-      function save(id, r) {
-        memory[id] = r;
-        try { localStorage.setItem(storeKey(id), JSON.stringify(r)); } catch (e) {}
+      function save(id, r) { setItem(prefix + id, JSON.stringify(r)); }
+      function newRound(id) {
+        save(id, { open: Date.now(), close: null, kept: {} });
+        removeItem(prefix + id + ":forced");
       }
-      function openRound(id) {
+      function isReal(r) {
+        return (r.close || Date.now()) - r.open >= REAL_ROUND || Object.keys(r.kept || {}).length > 0;
+      }
+      function openRound(id, forward) {
         var r = load(id), now = Date.now();
-        if (r && !r.close && now - r.open < KEEP_OPEN) return;      // still open: keep counting
-        if (r && r.close && now - r.close < KEEP_CLOSED) return;   // just closed: show the result
-        save(id, { open: now, close: null });
+        if (r && !r.close && now - r.open < KEEP_OPEN) return;                       // still open
+        if (r && r.close && isReal(r) &&
+            now - r.close < (forward ? KEEP_CLOSED_AHEAD : KEEP_CLOSED)) return;      // just voted on
+        newRound(id);
       }
       function closeRound(id) {
         var r = load(id);
@@ -1477,14 +1513,20 @@ P(\text{step } j \text{ chosen}) =
 
       // ---- counting ----
       function tally(id) {
-        var p = polls[id], r = load(id), v = votes[id] || {};
+        var p = polls[id], r = load(id);
         var counts = p.items.map(function () { return 0; }), total = 0, correct = 0;
-        if (r) Object.keys(v).forEach(function (uid) {
+        if (!r) return { counts: counts, total: 0, correct: 0, round: null };
+        var kept = r.kept || {}, v = votes[id], changed = false;
+        if (v && offsetKnown) Object.keys(v).forEach(function (uid) {
           var e = v[uid];
           if (!e || typeof e.c !== "string" || typeof e.t !== "number") return;
           var t = e.t - offset;                                     // server time -> this computer's clock
-          if (t < r.open || (r.close && t > r.close)) return;
-          var i = e.c.charCodeAt(0) - 65;
+          if (t < r.open || (r.close && t > r.close)) return;       // cast outside this round: ignored
+          if (kept[uid] !== e.c) { kept[uid] = e.c; changed = true; }
+        });
+        if (changed && !passive) { r.kept = kept; save(id, r); }
+        Object.keys(kept).forEach(function (uid) {
+          var i = String(kept[uid]).charCodeAt(0) - 65;
           if (i < 0 || i >= counts.length) return;
           counts[i]++; total++;
           if (p.correct[i]) correct++;
@@ -1500,7 +1542,7 @@ P(\text{step } j \text{ chosen}) =
       function drawQR(el, url) {
         if (typeof window.qrcode !== "function") {
           el.classList.add("poll-no-qr");
-          el.textContent = url;
+          el.textContent = url.replace(/^https?:\/\//, "");
           return false;
         }
         var q = window.qrcode(0, "M");
@@ -1509,13 +1551,27 @@ P(\text{step } j \text{ chosen}) =
         el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
         return true;
       }
+      function zoomKey(e) {               // the first key press only closes the enlarged code
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        unzoom();
+      }
+      function unzoom() {
+        if (!zoomed) return;
+        zoomed.remove();
+        zoomed = null;
+        window.removeEventListener("keydown", zoomKey, true);
+      }
       function zoom(url) {
+        unzoom();
         var o = document.createElement("div");
         o.className = "poll-zoom";
-        o.title = "Click to close";
+        o.title = "Click or press any key to close";
         drawQR(o, url);
-        o.addEventListener("click", function () { o.remove(); });
+        o.addEventListener("click", unzoom);
         document.body.appendChild(o);
+        zoomed = o;
+        window.addEventListener("keydown", zoomKey, true);
       }
       function para(cls, text) {
         var e = document.createElement("p");
@@ -1552,12 +1608,14 @@ P(\text{step } j \text{ chosen}) =
         reopen.className = "poll-reopen";
         reopen.textContent = "↺ reopen voting";
         reopen.hidden = true;
-        reopen.addEventListener("click", function () {
-          if (passive) return;
-          save(id, { open: Date.now(), close: null });
+        reopen.addEventListener("click", function () {   // resume: votes already cast stay counted
+          var r = load(id);
+          if (r && r.close) { r.close = null; save(id, r); removeItem(prefix + id + ":forced"); }
+          else newRound(id);
           refresh();
         });
         panel.appendChild(qr);
+        panel.appendChild(para("poll-num", "Question " + Number(id.split("-q")[1])));
         panel.appendChild(para("poll-hint", "Scan to vote"));
         panel.appendChild(total);
         panel.appendChild(state);
@@ -1582,22 +1640,33 @@ P(\text{step } j \text{ chosen}) =
           p.total.textContent = s.total + (s.total === 1 ? " vote" : " votes");
           p.state.textContent = !r ? "" : r.close ? "voting closed" : connected ? "voting open" : "reconnecting…";
         }
-        p.reopen.hidden = passive || mode !== "live" || !(r && r.close);
+        p.reopen.hidden = mode !== "live" || !(r && r.close);
       }
 
       // ---- answer slides ----
+      function isForced(id, r) { return !!r && getItem(prefix + id + ":forced") === String(r.open); }
       function decide(section) {
         if (!section) return;
         var fb = section.querySelector(".poll-feedback[data-poll]");
         if (!fb) return;
-        var id = fb.getAttribute("data-poll"), show;
-        if (forced[id] || !polls[id]) show = true;
-        else if (Object.prototype.hasOwnProperty.call(votes, id)) {
+        var id = fb.getAttribute("data-poll"), r = polls[id] ? load(id) : null, show;
+        if (!r || isForced(id, r)) show = true;           // no vote run in this browser, or A pressed
+        else {
           var s = tally(id);
-          show = s.total > 0 && s.correct / s.total >= 0.5;
+          if (s.total > 0) show = s.correct / s.total >= 0.5;
+          else show = mode !== "connecting";              // no votes: shown (but wait while loading)
         }
-        else show = mode === "off";   // no live data at all: an ordinary slide; still loading: wait
         section.classList.toggle("poll-blank", !show);
+      }
+      function toggleForced() {
+        var cur = Reveal.getCurrentSlide();
+        var fb = cur && cur.querySelector(".poll-feedback[data-poll]");
+        if (!fb) return;
+        var id = fb.getAttribute("data-poll"), r = load(id), k = prefix + id + ":forced";
+        if (!r) return;                                   // nothing withheld
+        if (getItem(k) === String(r.open)) removeItem(k);
+        else setItem(k, String(r.open));
+        decide(cur);
       }
 
       // ---- wiring ----
@@ -1613,11 +1682,21 @@ P(\text{step } j \text{ chosen}) =
       }
       function onSlide(ev) {
         var prev = ev.previousSlide, cur = ev.currentSlide;
-        if (prev && cur && !passive) {
-          var all = Reveal.getSlides();
-          if (all.indexOf(cur) > all.indexOf(prev)) pollsIn(prev).forEach(closeRound);
+        unzoom();
+        if (!passive && cur) {
+          var all = Reveal.getSlides(), here = all.indexOf(cur);
+          var forward = !!prev && here > all.indexOf(prev);
+          // Back on the title slide: a vote still open was a test, so drop it (finished results stay).
+          if (prev && here === 0) Object.keys(polls).forEach(function (id) {
+            var r = load(id);
+            if (r && !r.close) removeItem(prefix + id);
+          });
+          // Moving forward closes voting on every question behind you, however you got here.
+          if (forward) Object.keys(polls).forEach(function (id) {
+            if (all.indexOf(polls[id].quiz.closest("section")) < here) closeRound(id);
+          });
+          pollsIn(cur).forEach(function (id) { openRound(id, forward); });
         }
-        if (!passive) pollsIn(cur).forEach(openRound);
         refresh();
       }
       function connect() {
@@ -1630,7 +1709,11 @@ P(\text{step } j \text{ chosen}) =
         Promise.all([import(C.sdk + "firebase-app.js"), import(C.sdk + "firebase-database.js")]).then(function (m) {
           var app = m[0].initializeApp(C.firebase, "animtrack-slides");
           var D = m[1], db = D.getDatabase(app);
-          D.onValue(D.ref(db, ".info/serverTimeOffset"), function (s) { offset = s.val() || 0; refresh(); });
+          D.onValue(D.ref(db, ".info/serverTimeOffset"), function (s) {
+            offset = s.val() || 0;
+            offsetKnown = true;
+            refresh();
+          });
           D.onValue(D.ref(db, ".info/connected"), function (s) { connected = !!s.val(); refresh(); });
           ids.forEach(function (id) {
             D.onValue(D.ref(db, "polls/" + id), function (s) {
@@ -1651,16 +1734,14 @@ P(\text{step } j \text{ chosen}) =
         started = true;
         document.querySelectorAll("div.quiz.poll[data-poll]").forEach(setup);
         if (!Object.keys(polls).length && !document.querySelector(".poll-feedback[data-poll]")) return;
+        // Opening the deck drops rounds from earlier sessions or tests (untouched for 10 minutes);
+        // a vote running in another window of this browser is left alone.
+        if (!passive) dropStale();
         Reveal.on("slidechanged", onSlide);
-        Reveal.addKeyBinding({ keyCode: 65, key: "A", description: "Show a live-quiz answer anyway" }, function () {
-          var cur = Reveal.getCurrentSlide();
-          var fb = cur && cur.querySelector(".poll-feedback[data-poll]");
-          if (!fb) return;
-          var id = fb.getAttribute("data-poll");
-          forced[id] = !forced[id];
-          decide(cur);
+        Reveal.addKeyBinding({ keyCode: 65, key: "A", description: "Show a live-quiz answer anyway" }, toggleForced);
+        window.addEventListener("storage", function (e) {      // another window changed a round
+          if (!e.key || e.key.indexOf(prefix) === 0) refresh();
         });
-        window.addEventListener("storage", refresh);   // rounds changed by the main window
         onSlide({ previousSlide: null, currentSlide: Reveal.getCurrentSlide() });
         connect();
       }

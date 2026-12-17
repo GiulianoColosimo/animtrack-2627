@@ -11,8 +11,8 @@
   body { margin: 0; background: var(--bg); color: var(--ink);
          font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   main { max-width: 28rem; margin: 0 auto; padding: 1.5rem 1rem 2rem; text-align: center; }
-  h1 { margin: 0 0 0.25rem; font-size: 1.15rem; color: var(--teal); }
-  #which { margin: 0 0 1.5rem; color: var(--muted); }
+  h1 { margin: 0; font-size: 1rem; color: var(--muted); font-weight: 600; }
+  #which { margin: 0.4rem 0 1.4rem; font-size: 2rem; font-weight: 700; color: var(--teal); }
   #buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
   #buttons button { padding: 1.1rem 0; border: 2px solid var(--teal); border-radius: 14px;
                     background: #fff; color: var(--teal); font: 700 2.4rem/1 system-ui, sans-serif;
@@ -25,7 +25,7 @@
 </head>
 <body>
 <main>
-  <h1>Animal Tracking · live quiz</h1>
+  <h1 id="course">Animal Tracking · live quiz</h1>
   <p id="which"></p>
   <div id="buttons" role="group" aria-label="Answers"></div>
   <p id="status" role="status">Connecting…</p>
@@ -40,7 +40,13 @@
     const q = params.get("q") || "";
     const m = q.match(/^s(\d{1,2})-q(\d{1,2})$/);
     if (!m) return say("This link is not a quiz question. Scan the code on the slide again.", true);
-    document.getElementById("which").textContent = `Session ${+m[1]}, question ${+m[2]}`;
+    const num = +m[2];
+    document.getElementById("course").textContent = `Animal Tracking · Session ${+m[1]}`;
+    document.getElementById("which").textContent = `Question ${num}`;
+    // A page left open from an earlier question must not vote on it later:
+    // after a few minutes it asks for a fresh scan of the code on the slide.
+    const loadedAt = Date.now(), STALE = 5 * 60e3;
+    const stale = () => Date.now() - loadedAt > STALE;
 
     const n = Math.min(8, Math.max(2, parseInt(params.get("n"), 10) || 4));
     const letters = "ABCDEFGH".slice(0, n).split("");
@@ -85,10 +91,20 @@
 
     const db = D.getDatabase(app);
     buttons.forEach((b) => { b.disabled = false; });
-    say(last ? `Your vote: ${last}. Tap another letter to change it.` : "Tap your answer.");
+    const staleMessage = () => {
+      buttons.forEach((b) => { b.disabled = true; });
+      say(`This page was for question ${num}, which has probably closed. Scan the code on the slide to vote.`, true);
+    };
+    const saved = (L) => say(`Saved: ${L} for question ${num}. You can change it while voting is open. ` +
+                             "For the next question, scan the new code on the slide.");
+    const checkStale = () => { if (stale()) staleMessage(); };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkStale(); });
+    window.addEventListener("pageshow", checkStale);
+    if (last) saved(last); else say("Tap your answer.");
 
     let pending = 0;
     buttons.forEach((b, i) => b.addEventListener("click", async () => {
+      if (stale()) return staleMessage();
       const L = letters[i], mine = ++pending;
       buttons.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
       say("Sending…");
@@ -96,7 +112,7 @@
       try {
         await D.set(D.ref(db, "polls/" + q + "/" + uid), { c: L, t: D.serverTimestamp() });
         try { localStorage.setItem(memoryKey, L); } catch (e) {}
-        if (mine === pending) say(`Your vote: ${L}. Tap another letter to change it.`);
+        if (mine === pending) saved(L);
       } catch (err) {
         if (mine === pending) say("Your vote was not saved. Check your connection and tap again.", true);
       } finally {
