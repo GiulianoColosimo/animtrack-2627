@@ -1,0 +1,357 @@
+<!-- ---------------------------------------------------------------
+   Live quizzes for the slides. Students scan a QR code and vote on
+   their phones (poll/index.html); votes are stored in Firebase.
+
+   Authoring, in a deck that includes this file after quiz.html:
+
+     ## Quiz
+
+     ::: {.quiz .poll poll="s7-q1"}
+     Question text
+
+     - [ ] option A
+     - [x] option B   (the correct one; several [x] are allowed)
+     :::
+
+     ---
+
+     ## The answer
+
+     ::: {.poll-feedback poll="s7-q1"}
+     The explanation.
+     :::
+
+   How it works in class
+   - The question slide shows a QR code (click it to enlarge), the number
+     of votes and a live bar behind each option. Voting opens when the
+     slide is shown and closes when you move forward.
+   - The answer slide shows the explanation only if the correct option(s)
+     got at least half of the votes; otherwise the slide stays blank.
+     Press A on the answer slide to show it anyway.
+   - Going back to a question within 20 minutes shows the closed result,
+     with a button to reopen voting. Later, voting starts afresh.
+   - Without Firebase (no config, or no internet) answer slides behave
+     like ordinary slides.
+---------------------------------------------------------------- -->
+<style>
+.reveal div.quiz.poll {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 250px;
+  column-gap: 1em;
+  align-items: start;
+}
+.reveal div.quiz.poll > * { grid-column: 1; }
+.reveal div.quiz.poll > .poll-panel { grid-column: 2; grid-row: 1 / span 20; }
+.reveal div.quiz.poll > ul.quiz-options > li {
+  cursor: default;
+  padding-right: 2.4em;
+  background-image: linear-gradient(to right, rgba(31, 111, 120, 0.22) var(--share, 0%),
+                                    transparent var(--share, 0%));
+  transition: background-size 0.3s ease;
+}
+.reveal div.quiz.poll > ul.quiz-options > li:hover {
+  transform: none;
+  border-color: var(--quiz-border);
+}
+.reveal div.quiz.poll .poll-count {
+  position: absolute;
+  right: 0.6em;
+  top: 50%;
+  transform: translateY(-50%);
+  font-weight: 700;
+  color: var(--quiz-accent);
+}
+.reveal .poll-panel { text-align: center; margin: 0; }
+.reveal .poll-panel p { margin: 0.15em 0; line-height: 1.25; }
+.reveal .poll-panel .poll-qr {
+  width: 230px;
+  height: 230px;
+  margin: 0 auto 0.2em;
+  padding: 6px;
+  background: #fff;
+  border-radius: 6px;
+  cursor: zoom-in;
+}
+.reveal .poll-panel .poll-qr svg { display: block; width: 100%; height: 100%; }
+.reveal .poll-panel .poll-qr.poll-no-qr { cursor: default; font-size: 0.6em; overflow-wrap: anywhere; }
+.reveal .poll-panel .poll-total { font-weight: 700; }
+.reveal .poll-panel .poll-state { opacity: 0.75; }
+.reveal .poll-panel button.poll-reopen {
+  margin-top: 0.3em;
+  font-size: 1em;
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  border: 1px solid var(--quiz-border);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.poll-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.97);
+  cursor: zoom-out;
+}
+.poll-zoom svg { width: min(86vh, 86vw); height: min(86vh, 86vw); }
+.reveal .poll-feedback {
+  margin-top: 0.5em;
+  padding: 0.45em 0.7em;
+  border-radius: 6px;
+  background: rgba(31, 111, 120, 0.12);
+  border-left: 3px solid var(--quiz-accent);
+}
+.reveal .poll-feedback > :first-child { margin-top: 0; }
+.reveal .poll-feedback > :last-child { margin-bottom: 0; }
+/* An answer slide whose explanation is withheld appears blank. */
+.reveal .slides section.poll-blank > * { visibility: hidden; }
+@media print {
+  .reveal .slides section.poll-blank > * { visibility: visible; }
+  .reveal .poll-panel { display: none; }
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="../../poll/config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var C = window.POLL_CONFIG || {};
+  var KEEP_OPEN = 3 * 3600e3;     // an open round older than this is stale
+  var KEEP_CLOSED = 20 * 60e3;    // back to a question within this time: show the closed result
+  var CONNECT_TIMEOUT = 10e3;     // no answer from Firebase by then: behave like ordinary slides
+  var ID = /^s\d{1,2}-q\d{1,2}$/;
+
+  var polls = {};       // id -> question slide parts
+  var votes = {};       // id -> votes as stored in Firebase: {uid: {c: "B", t: server ms}}
+  var memory = {};      // rounds, if localStorage is unavailable
+  var forced = {};      // id -> true when A was pressed on the answer slide
+  var offset = 0;       // server clock minus this computer's clock, ms
+  var mode = "off";     // "off", "connecting" or "live"
+  var connected = false;
+  var started = false;
+
+  // A deck inside the speaker view (or any other frame) only displays:
+  // opening and closing voting is left to the main window.
+  var passive = window.self !== window.top || /[?&]receiver/.test(location.search);
+
+  // ---- rounds: when voting opened and closed, in this computer's clock ----
+  function storeKey(id) { return "animtrack-poll:" + location.pathname + ":" + id; }
+  function load(id) {
+    try { var v = localStorage.getItem(storeKey(id)); if (v) return JSON.parse(v); } catch (e) {}
+    return memory[id] || null;
+  }
+  function save(id, r) {
+    memory[id] = r;
+    try { localStorage.setItem(storeKey(id), JSON.stringify(r)); } catch (e) {}
+  }
+  function openRound(id) {
+    var r = load(id), now = Date.now();
+    if (r && !r.close && now - r.open < KEEP_OPEN) return;      // still open: keep counting
+    if (r && r.close && now - r.close < KEEP_CLOSED) return;   // just closed: show the result
+    save(id, { open: now, close: null });
+  }
+  function closeRound(id) {
+    var r = load(id);
+    if (r && !r.close) { r.close = Date.now(); save(id, r); }
+  }
+
+  // ---- counting ----
+  function tally(id) {
+    var p = polls[id], r = load(id), v = votes[id] || {};
+    var counts = p.items.map(function () { return 0; }), total = 0, correct = 0;
+    if (r) Object.keys(v).forEach(function (uid) {
+      var e = v[uid];
+      if (!e || typeof e.c !== "string" || typeof e.t !== "number") return;
+      var t = e.t - offset;                                     // server time -> this computer's clock
+      if (t < r.open || (r.close && t > r.close)) return;
+      var i = e.c.charCodeAt(0) - 65;
+      if (i < 0 || i >= counts.length) return;
+      counts[i]++; total++;
+      if (p.correct[i]) correct++;
+    });
+    return { counts: counts, total: total, correct: correct, round: r };
+  }
+
+  // ---- question slides ----
+  function voteUrl(id, n) {
+    var base = C.voteUrl || new URL("../../poll/", location.href).href;
+    return base + "?q=" + encodeURIComponent(id) + "&n=" + n;
+  }
+  function drawQR(el, url) {
+    if (typeof window.qrcode !== "function") {
+      el.classList.add("poll-no-qr");
+      el.textContent = url;
+      return false;
+    }
+    var q = window.qrcode(0, "M");
+    q.addData(url);
+    q.make();
+    el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+    return true;
+  }
+  function zoom(url) {
+    var o = document.createElement("div");
+    o.className = "poll-zoom";
+    o.title = "Click to close";
+    drawQR(o, url);
+    o.addEventListener("click", function () { o.remove(); });
+    document.body.appendChild(o);
+  }
+  function para(cls, text) {
+    var e = document.createElement("p");
+    e.className = cls;
+    e.textContent = text || "";
+    return e;
+  }
+  function setup(quiz) {
+    var id = quiz.getAttribute("data-poll");
+    if (!id || !ID.test(id) || polls[id]) return;
+    var list = quiz.querySelector(":scope > ul");
+    if (!list) return;
+    var items = Array.prototype.slice.call(list.children);
+    var correct = items.map(function (li) {
+      if (li.dataset.correct) return li.dataset.correct === "true";
+      var box = li.querySelector('input[type="checkbox"]');
+      return !!(box && box.checked);
+    });
+    items.forEach(function (li) {
+      var s = document.createElement("span");
+      s.className = "poll-count";
+      li.appendChild(s);
+    });
+    var url = voteUrl(id, items.length);
+    var panel = document.createElement("div");
+    panel.className = "poll-panel";
+    var qr = document.createElement("div");
+    qr.className = "poll-qr";
+    qr.title = "Click to enlarge";
+    if (drawQR(qr, url)) qr.addEventListener("click", function () { zoom(url); });
+    var total = para("poll-total"), state = para("poll-state");
+    var reopen = document.createElement("button");
+    reopen.type = "button";
+    reopen.className = "poll-reopen";
+    reopen.textContent = "↺ reopen voting";
+    reopen.hidden = true;
+    reopen.addEventListener("click", function () {
+      if (passive) return;
+      save(id, { open: Date.now(), close: null });
+      refresh();
+    });
+    panel.appendChild(qr);
+    panel.appendChild(para("poll-hint", "Scan to vote"));
+    panel.appendChild(total);
+    panel.appendChild(state);
+    panel.appendChild(reopen);
+    quiz.appendChild(panel);
+    polls[id] = { quiz: quiz, items: items, correct: correct, total: total, state: state, reopen: reopen };
+  }
+  function draw(id) {
+    var p = polls[id], s = tally(id), r = s.round;
+    p.items.forEach(function (li, i) {
+      var share = s.total ? 100 * s.counts[i] / s.total : 0;
+      li.style.setProperty("--share", share.toFixed(1) + "%");
+      li.querySelector(".poll-count").textContent = mode === "live" && r ? String(s.counts[i]) : "";
+    });
+    if (mode === "off") {
+      p.total.textContent = "";
+      p.state.textContent = C.firebase && C.firebase.apiKey ? "voting unavailable" : "";
+    } else if (mode === "connecting") {
+      p.total.textContent = "";
+      p.state.textContent = "connecting…";
+    } else {
+      p.total.textContent = s.total + (s.total === 1 ? " vote" : " votes");
+      p.state.textContent = !r ? "" : r.close ? "voting closed" : connected ? "voting open" : "reconnecting…";
+    }
+    p.reopen.hidden = passive || mode !== "live" || !(r && r.close);
+  }
+
+  // ---- answer slides ----
+  function decide(section) {
+    if (!section) return;
+    var fb = section.querySelector(".poll-feedback[data-poll]");
+    if (!fb) return;
+    var id = fb.getAttribute("data-poll"), show;
+    if (forced[id] || !polls[id]) show = true;
+    else if (Object.prototype.hasOwnProperty.call(votes, id)) {
+      var s = tally(id);
+      show = s.total > 0 && s.correct / s.total >= 0.5;
+    }
+    else show = mode === "off";   // no live data at all: an ordinary slide; still loading: wait
+    section.classList.toggle("poll-blank", !show);
+  }
+
+  // ---- wiring ----
+  function pollsIn(slide) {
+    if (!slide) return [];
+    return Array.prototype.slice.call(slide.querySelectorAll("div.quiz.poll[data-poll]"))
+      .map(function (q) { return q.getAttribute("data-poll"); })
+      .filter(function (id) { return polls[id]; });
+  }
+  function refresh() {
+    Object.keys(polls).forEach(draw);
+    decide(window.Reveal && Reveal.getCurrentSlide());
+  }
+  function onSlide(ev) {
+    var prev = ev.previousSlide, cur = ev.currentSlide;
+    if (prev && cur && !passive) {
+      var all = Reveal.getSlides();
+      if (all.indexOf(cur) > all.indexOf(prev)) pollsIn(prev).forEach(closeRound);
+    }
+    if (!passive) pollsIn(cur).forEach(openRound);
+    refresh();
+  }
+  function connect() {
+    var ids = Object.keys(polls);
+    if (!ids.length) return;
+    if (!C.firebase || !C.firebase.apiKey || !C.firebase.databaseURL || !C.sdk) { mode = "off"; refresh(); return; }
+    mode = "connecting";
+    refresh();
+    var timer = setTimeout(function () { if (mode === "connecting") { mode = "off"; refresh(); } }, CONNECT_TIMEOUT);
+    Promise.all([import(C.sdk + "firebase-app.js"), import(C.sdk + "firebase-database.js")]).then(function (m) {
+      var app = m[0].initializeApp(C.firebase, "animtrack-slides");
+      var D = m[1], db = D.getDatabase(app);
+      D.onValue(D.ref(db, ".info/serverTimeOffset"), function (s) { offset = s.val() || 0; refresh(); });
+      D.onValue(D.ref(db, ".info/connected"), function (s) { connected = !!s.val(); refresh(); });
+      ids.forEach(function (id) {
+        D.onValue(D.ref(db, "polls/" + id), function (s) {
+          votes[id] = s.val() || {};
+          mode = "live";
+          clearTimeout(timer);
+          refresh();
+        }, function (err) { if (window.console) console.warn("Live quiz " + id + ":", err && err.message); });
+      });
+    }).catch(function (err) {
+      if (window.console) console.warn("Live quizzes unavailable:", err && err.message);
+      mode = "off";
+      refresh();
+    });
+  }
+  function start() {
+    if (started) return;
+    started = true;
+    document.querySelectorAll("div.quiz.poll[data-poll]").forEach(setup);
+    if (!Object.keys(polls).length && !document.querySelector(".poll-feedback[data-poll]")) return;
+    Reveal.on("slidechanged", onSlide);
+    Reveal.addKeyBinding({ keyCode: 65, key: "A", description: "Show a live-quiz answer anyway" }, function () {
+      var cur = Reveal.getCurrentSlide();
+      var fb = cur && cur.querySelector(".poll-feedback[data-poll]");
+      if (!fb) return;
+      var id = fb.getAttribute("data-poll");
+      forced[id] = !forced[id];
+      decide(cur);
+    });
+    window.addEventListener("storage", refresh);   // rounds changed by the main window
+    onSlide({ previousSlide: null, currentSlide: Reveal.getCurrentSlide() });
+    connect();
+  }
+  (function wait(tries) {
+    var R = window.Reveal;
+    if (R && R.isReady && R.isReady()) return start();
+    if (R && R.on) return R.on("ready", start);
+    if (tries < 400) setTimeout(function () { wait(tries + 1); }, 50);
+  })(0);
+})();
+</script>

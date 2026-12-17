@@ -8,7 +8,7 @@ format:
   revealjs:
     theme: [default, ../../assets/theme-slides.scss]
     css: ../../assets/quiz.css
-    include-after-body: ../../assets/quiz.html
+    include-after-body: [../../assets/quiz.html, ../../assets/poll.html]
     slide-number: c/t
     show-slide-number: all
     chalkboard: true
@@ -82,7 +82,7 @@ show_ci <- function(d, y, col, cex = 2.2) {
 [Movement path]{.pbox .path .on}
 :::
 
-Where does an animal go, given what is **available** to it — and how does the
+Where does an animal go, given what is **available** to it, and how does the
 environment change the way it **moves**? Today separates those two questions
 and then fits them together.
 
@@ -110,8 +110,8 @@ availability**.
 - Use alone tells you nothing. A wolf in a landscape that is 95% forest will
   be found mostly in forest whether or not it prefers forest
 - So every selection analysis needs two samples:
-  - **Used** — where the animal was
-  - **Available** — where it could have been
+  - **Used**: where the animal was
+  - **Available**: where it could have been
 
 ::: {.keyidea}
 The second sample is not data. **You construct it**, and the construction
@@ -147,7 +147,7 @@ text(bp, share, sprintf("%.1f%%", share), pos = 3, cex = 1.6)
 
 [Figure produced with own R code · data: fisher Lupe, LaPoint et al. (2013), via `amt`]{.credit}
 
-Green: forest. Almost every fix is in forest — but so is almost everything
+Green: forest. Almost every fix is in forest, but so is almost everything
 available. The signal is in the comparison: outside forest, Lupe turns up
 `r round(share[2] / share[1])` times less often than availability predicts.
 
@@ -219,7 +219,7 @@ place its home range in forest (2nd order) yet prefer clearings within it
 
 ## Quiz
 
-::: {.quiz}
+::: {.quiz .poll poll="s7-q1"}
 Two studies of the same wolf population reach opposite conclusions about
 selection for roads. Study A used available points drawn from the whole
 national park; study B drew them from within each wolf's home range. Who is
@@ -229,13 +229,17 @@ right?
 - [ ] Study B — home ranges are the only biologically meaningful domain
 - [x] Both, and they answer different questions
 - [ ] Neither; the analysis is invalid without known absences
+:::
 
-::: {.quiz-feedback}
+---
+
+## The answer
+
+::: {.poll-feedback poll="s7-q1"}
 Study A asks a **second-order** question: where in the park do wolves settle? Study B
 asks a **third-order** one: within its home range, does a wolf approach roads? Wolves may
 settle far from roads (avoidance) and still travel along them once there (selection).
 Always **state the order** and the availability domain.
-:::
 :::
 
 # 2 · Three designs {background-color="#14525a"}
@@ -374,16 +378,21 @@ glm(case_ ~ elevation + grassland, data = d,
 
 ## Quiz
 
-::: {.quiz}
+::: {.quiz .poll poll="s7-q2"}
 Your RSF gives a coefficient of 0.69 for a standardised NDVI covariate. What can
 you correctly say?
 
 - [ ] There is a 69% probability the animal uses high-NDVI areas
-- [x] A one-SD increase in NDVI roughly **doubles** the relative probability of use
 - [ ] NDVI explains 69% of the variation in use
 - [ ] The animal uses high-NDVI areas 69% of the time
+- [x] A one-SD increase in NDVI roughly **doubles** the relative probability of use
+:::
 
-::: {.quiz-feedback}
+---
+
+## The answer
+
+::: {.poll-feedback poll="s7-q2"}
 RSF coefficients are on the log scale, so the effect is multiplicative:
 $e^{0.69} \approx 2$[^rsfquiz]. A one-standard-deviation (SD) increase in NDVI **doubles
 the relative probability of use**, holding the other covariates fixed. Absolute
@@ -392,7 +401,6 @@ points you happened to draw.
 
 [^rsfquiz]: $e^{0.69}$: 2.718 raised to the power 0.69.
     $\approx$: "approximately equal to".
-:::
 :::
 
 ---
@@ -409,7 +417,7 @@ points you happened to draw.
 
 ::: {.keyidea}
 Changing the availability domain can reverse the sign of a coefficient. This
-is not a flaw in the method — it is the method working. Different domains ask
+is not a flaw in the method, it is the method working. Different domains ask
 different questions.
 :::
 
@@ -555,7 +563,7 @@ For each observed step:
 [^design]: $\mathbf{x}_t$: the animal's position at time $t$. $k$: the number of control steps drawn for each observed step.
 
 Because the comparison is *within* a stratum, everything constant at that
-moment — time of day, season, the animal's internal state, its identity —
+moment (time of day, season, the animal's internal state, its identity)
 cancels out. That is a remarkably clean piece of control.
 
 ---
@@ -678,20 +686,24 @@ decisions**, not just where prey live.
 
 ## Quiz
 
-::: {.quiz}
+::: {.quiz .poll poll="s7-q3"}
 Why does a step selection function include `strata(step_id_)`?
 
 - [x] Because each used step is compared only with the control steps drawn from its own starting point and time
 - [ ] To account for repeated measures on the same animal
 - [ ] To weight the available points correctly
 - [ ] It is optional; it only speeds up fitting
+:::
 
-::: {.quiz-feedback}
+---
+
+## The answer
+
+::: {.poll-feedback poll="s7-q3"}
 The stratum **is** the design: each observed step is compared only with controls from the
 same place and time. Whatever is constant within it (hour, season, the animal itself) is
 controlled for automatically. Having several animals is a separate issue: fit one model
 per animal, or a mixed model (Muff et al. 2020).
-:::
 :::
 
 # 4 · Integrated step selection {background-color="#14525a"}
@@ -701,8 +713,8 @@ per animal, or a mixed model (Muff et al. 2020).
 ## The circularity problem
 
 To generate control steps you need the animal's step-length and turning-angle
-distributions. But those distributions are **themselves affected by habitat** —
-an animal moves slowly in good habitat and fast through bad.
+distributions. But those distributions are **themselves affected by habitat** (
+an animal usually moves slowly in good habitat and fast through bad).
 
 - Estimate them from the raw data, and they are already contaminated by
   selection
@@ -756,7 +768,7 @@ If controls were drawn from a gamma with shape $k$ and scale $\theta$[^movement]
 ::: {.keyidea}
 A positive $\beta_{\cos(ta)}$ means the animal moves **more directionally**
 than your tentative distribution assumed. `amt::update_gamma()` and
-`update_vonmises()` do this arithmetic for you — use them rather than doing it
+`update_vonmises()` do this arithmetic for you. Use them rather than doing it
 by hand.
 :::
 
@@ -855,7 +867,7 @@ single coefficient hides this. She also rests twice a day[^day].
 
 ## Quiz
 
-::: {.quiz}
+::: {.quiz .poll poll="s7-q4"}
 In an iSSA you find a **positive** coefficient on `sl_:forest_start`. What does
 it mean?
 
@@ -863,14 +875,17 @@ it mean?
 - [ ] Forest patches are larger than other patches
 - [ ] Steps ending in forest are longer
 - [x] The animal takes longer steps when starting from forest — it moves through forest faster
+:::
 
+---
 
-::: {.quiz-feedback}
+## The answer
+
+::: {.poll-feedback poll="s7-q4"}
 An interaction with `sl_` changes the **movement kernel**, and `_start` is the habitat where
 the step begins: from forest, steps are longer. The animal is probably **crossing** the forest
 rather than using it. It can still select forest (`forest_end` > 0): where it goes and how it
 moves are separate questions.
-:::
 :::
 
 # 5 · The iSSF payoff {background-color="#14525a"}
@@ -1172,7 +1187,7 @@ amt::simulate_path(...)   # redistribution kernel from the fitted iSSA
 
 ## Quiz
 
-::: {.quiz}
+::: {.quiz .poll poll="s7-q5"}
 You fit an iSSA with 10 control steps per stratum, then refit with 100. The
 coefficients barely move, and the standard errors shrink by only a few percent.
 What does this tell you?
@@ -1181,13 +1196,17 @@ What does this tell you?
 - [ ] The model is wrong, because ten times more data should help more
 - [x] Availability is already well described. Only more steps, or more animals, would add information
 - [ ] The model with 100 controls is overfitted
+:::
 
-::: {.quiz-feedback}
+---
+
+## The answer
+
+::: {.poll-feedback poll="s7-q5"}
 Control steps describe **what was available**, which you can sample as finely as
 you like. They are not extra observations of the animal's choices. Your real
 sample size is the number of **steps** and, for conclusions about a population,
 the number of **animals**.
-:::
 :::
 
 ---

@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.8.21">
 
   <meta name="author" content="Giuliano Colosimo">
-  <meta name="dcterms.date" content="2026-12-11">
+  <meta name="dcterms.date" content="2026-12-17">
   <title>Animal Tracking – Habitat selection on the move</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -215,14 +215,14 @@ Giuliano Colosimo
     </div>
 </div>
 
-  <p class="date">2026-12-11</p>
+  <p class="date">2026-12-17</p>
 </section>
 <section id="today" class="slide level2">
 <h2>Today</h2>
 <div class="paradigm">
 <p><span class="pbox">Internal state</span> <span class="pbox on">Motion capacity</span> <span class="pbox">Navigation capacity</span> <span class="pbox on">External factors</span> <span class="pbox path on">Movement path</span></p>
 </div>
-<p>Where does an animal go, given what is <strong>available</strong> to it — and how does the environment change the way it <strong>moves</strong>? Today separates those two questions and then fits them together.</p>
+<p>Where does an animal go, given what is <strong>available</strong> to it, and how does the environment change the way it <strong>moves</strong>? Today separates those two questions and then fits them together.</p>
 </section>
 <section id="where-we-are-going" class="slide level2">
 <h2>Where we are going</h2>
@@ -248,8 +248,8 @@ Giuliano Colosimo
 <li>Use alone tells you nothing. A wolf in a landscape that is 95% forest will be found mostly in forest whether or not it prefers forest</li>
 <li>So every selection analysis needs two samples:
 <ul>
-<li><strong>Used</strong> — where the animal was</li>
-<li><strong>Available</strong> — where it could have been</li>
+<li><strong>Used</strong>: where the animal was</li>
+<li><strong>Available</strong>: where it could have been</li>
 </ul></li>
 </ul>
 <div class="keyidea">
@@ -260,7 +260,7 @@ Giuliano Colosimo
 <h2>Used and available, for one fisher</h2>
 
 <img data-src="slides_files/figure-revealjs/unnamed-chunk-2-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"><p><span class="credit">Figure produced with own R code · data: fisher Lupe, LaPoint et al.&nbsp;(2013), via <code>amt</code></span></p>
-<p>Green: forest. Almost every fix is in forest — but so is almost everything available. The signal is in the comparison: outside forest, Lupe turns up 5 times less often than availability predicts.</p>
+<p>Green: forest. Almost every fix is in forest, but so is almost everything available. The signal is in the comparison: outside forest, Lupe turns up 5 times less often than availability predicts.</p>
 </section>
 <section id="selection-along-a-gradient" class="slide level2">
 <h2>Selection along a gradient</h2>
@@ -322,7 +322,7 @@ Giuliano Colosimo
 </section>
 <section id="quiz" class="slide level2">
 <h2>Quiz</h2>
-<div class="quiz">
+<div class="quiz poll" data-poll="s7-q1">
 <p>Two studies of the same wolf population reach opposite conclusions about selection for roads. Study A used available points drawn from the whole national park; study B drew them from within each wolf’s home range. Who is right?</p>
 <ul class="task-list">
 <li><label><input type="checkbox">Study A — a larger availability domain is more objective</label></li>
@@ -330,9 +330,12 @@ Giuliano Colosimo
 <li><label><input type="checkbox" checked="">Both, and they answer different questions</label></li>
 <li><label><input type="checkbox">Neither; the analysis is invalid without known absences</label></li>
 </ul>
-<div class="quiz-feedback">
-<p>Study A asks a <strong>second-order</strong> question: where in the park do wolves settle? Study B asks a <strong>third-order</strong> one: within its home range, does a wolf approach roads? Wolves may settle far from roads (avoidance) and still travel along them once there (selection). Always <strong>state the order</strong> and the availability domain.</p>
 </div>
+</section>
+<section id="the-answer" class="slide level2">
+<h2>The answer</h2>
+<div class="poll-feedback" data-poll="s7-q1">
+<p>Study A asks a <strong>second-order</strong> question: where in the park do wolves settle? Study B asks a <strong>third-order</strong> one: within its home range, does a wolf approach roads? Wolves may settle far from roads (avoidance) and still travel along them once there (selection). Always <strong>state the order</strong> and the availability domain.</p>
 </div>
 </section></section>
 <section>
@@ -429,17 +432,20 @@ Giuliano Colosimo
 </section>
 <section id="quiz-1" class="slide level2">
 <h2>Quiz</h2>
-<div class="quiz">
+<div class="quiz poll" data-poll="s7-q2">
 <p>Your RSF gives a coefficient of 0.69 for a standardised NDVI covariate. What can you correctly say?</p>
 <ul class="task-list">
 <li><label><input type="checkbox">There is a 69% probability the animal uses high-NDVI areas</label></li>
-<li><label><input type="checkbox" checked="">A one-SD increase in NDVI roughly <strong>doubles</strong> the relative probability of use</label></li>
 <li><label><input type="checkbox">NDVI explains 69% of the variation in use</label></li>
 <li><label><input type="checkbox">The animal uses high-NDVI areas 69% of the time</label></li>
+<li><label><input type="checkbox" checked="">A one-SD increase in NDVI roughly <strong>doubles</strong> the relative probability of use</label></li>
 </ul>
-<div class="quiz-feedback">
-<p>RSF coefficients are on the log scale, so the effect is multiplicative: <span class="math inline">\(e^{0.69} \approx 2\)</span><sup>1</sup>. A one-standard-deviation (SD) increase in NDVI <strong>doubles the relative probability of use</strong>, holding the other covariates fixed. Absolute probabilities are not available: the intercept depends on how many available points you happened to draw.</p>
 </div>
+</section>
+<section id="the-answer-1" class="slide level2">
+<h2>The answer</h2>
+<div class="poll-feedback" data-poll="s7-q2">
+<p>RSF coefficients are on the log scale, so the effect is multiplicative: <span class="math inline">\(e^{0.69} \approx 2\)</span><sup>1</sup>. A one-standard-deviation (SD) increase in NDVI <strong>doubles the relative probability of use</strong>, holding the other covariates fixed. Absolute probabilities are not available: the intercept depends on how many available points you happened to draw.</p>
 </div>
 <aside><ol class="aside-footnotes"><li id="fn4"><p><span class="math inline">\(e^{0.69}\)</span>: 2.718 raised to the power 0.69. <span class="math inline">\(\approx\)</span>: “approximately equal to”.</p></li></ol></aside></section>
 <section id="three-decisions" class="slide level2">
@@ -450,7 +456,7 @@ Giuliano Colosimo
 <li><strong>How they are distributed.</strong> Uniform random is the default. But should inaccessible areas (open water, cliffs, the other side of a motorway) be “available” at all?</li>
 </ol>
 <div class="keyidea">
-<p>Changing the availability domain can reverse the sign of a coefficient. This is not a flaw in the method — it is the method working. Different domains ask different questions.</p>
+<p>Changing the availability domain can reverse the sign of a coefficient. This is not a flaw in the method, it is the method working. Different domains ask different questions.</p>
 </div>
 </section>
 <section id="do-the-coefficients-stabilise" class="slide level2">
@@ -517,7 +523,7 @@ Giuliano Colosimo
 <li>That gives one <strong>stratum</strong>: 1 used step + <span class="math inline">\(k\)</span> available steps, all from the same starting point at the same time<sup>1</sup></li>
 <li>Compare them with <strong>conditional logistic regression</strong></li>
 </ol>
-<p>Because the comparison is <em>within</em> a stratum, everything constant at that moment — time of day, season, the animal’s internal state, its identity — cancels out. That is a remarkably clean piece of control.</p>
+<p>Because the comparison is <em>within</em> a stratum, everything constant at that moment (time of day, season, the animal’s internal state, its identity) cancels out. That is a remarkably clean piece of control.</p>
 <aside><ol class="aside-footnotes"><li id="fn7"><p><span class="math inline">\(\mathbf{x}_t\)</span>: the animal’s position at time <span class="math inline">\(t\)</span>. <span class="math inline">\(k\)</span>: the number of control steps drawn for each observed step.</p></li></ol></aside></section>
 <section id="one-stratum" class="slide level2">
 <h2>One stratum</h2>
@@ -569,7 +575,7 @@ P(\text{step } j \text{ chosen}) =
 </section>
 <section id="quiz-2" class="slide level2">
 <h2>Quiz</h2>
-<div class="quiz">
+<div class="quiz poll" data-poll="s7-q3">
 <p>Why does a step selection function include <code>strata(step_id_)</code>?</p>
 <ul class="task-list">
 <li><label><input type="checkbox" checked="">Because each used step is compared only with the control steps drawn from its own starting point and time</label></li>
@@ -577,9 +583,12 @@ P(\text{step } j \text{ chosen}) =
 <li><label><input type="checkbox">To weight the available points correctly</label></li>
 <li><label><input type="checkbox">It is optional; it only speeds up fitting</label></li>
 </ul>
-<div class="quiz-feedback">
-<p>The stratum <strong>is</strong> the design: each observed step is compared only with controls from the same place and time. Whatever is constant within it (hour, season, the animal itself) is controlled for automatically. Having several animals is a separate issue: fit one model per animal, or a mixed model (Muff et al.&nbsp;2020).</p>
 </div>
+</section>
+<section id="the-answer-2" class="slide level2">
+<h2>The answer</h2>
+<div class="poll-feedback" data-poll="s7-q3">
+<p>The stratum <strong>is</strong> the design: each observed step is compared only with controls from the same place and time. Whatever is constant within it (hour, season, the animal itself) is controlled for automatically. Having several animals is a separate issue: fit one model per animal, or a mixed model (Muff et al.&nbsp;2020).</p>
 </div>
 </section></section>
 <section>
@@ -589,7 +598,7 @@ P(\text{step } j \text{ chosen}) =
 </section>
 <section id="the-circularity-problem" class="slide level2">
 <h2>The circularity problem</h2>
-<p>To generate control steps you need the animal’s step-length and turning-angle distributions. But those distributions are <strong>themselves affected by habitat</strong> — an animal moves slowly in good habitat and fast through bad.</p>
+<p>To generate control steps you need the animal’s step-length and turning-angle distributions. But those distributions are <strong>themselves affected by habitat</strong> ( an animal usually moves slowly in good habitat and fast through bad).</p>
 <ul>
 <li>Estimate them from the raw data, and they are already contaminated by selection</li>
 <li>Use them to define availability, and you bake the contamination in</li>
@@ -642,7 +651,7 @@ P(\text{step } j \text{ chosen}) =
 </table>
 <div class="fragment">
 <div class="keyidea">
-<p>A positive <span class="math inline">\(\beta_{\cos(ta)}\)</span> means the animal moves <strong>more directionally</strong> than your tentative distribution assumed. <code>amt::update_gamma()</code> and <code>update_vonmises()</code> do this arithmetic for you — use them rather than doing it by hand.</p>
+<p>A positive <span class="math inline">\(\beta_{\cos(ta)}\)</span> means the animal moves <strong>more directionally</strong> than your tentative distribution assumed. <code>amt::update_gamma()</code> and <code>update_vonmises()</code> do this arithmetic for you. Use them rather than doing it by hand.</p>
 </div>
 </div>
 <aside><ol class="aside-footnotes"><li id="fn11"><p><span class="math inline">\(k\)</span>, <span class="math inline">\(\theta\)</span> (theta): shape and scale of the gamma step lengths; their product is the mean step. <span class="math inline">\(\kappa\)</span> (kappa): concentration of the turning angles; higher means straighter. “real”: the realised value, after the correction. <span class="math inline">\(\beta_{sl}\)</span>, <span class="math inline">\(\beta_{\log(sl)}\)</span>, <span class="math inline">\(\beta_{\cos(ta)}\)</span>: coefficients of step length, its logarithm and the cosine of the turning angle.</p></li></ol></aside></section>
@@ -682,7 +691,7 @@ P(\text{step } j \text{ chosen}) =
 <aside><ol class="aside-footnotes"><li id="fn12"><p><span class="math inline">\(\beta\)</span> (beta): selection coefficient per 50 m of elevation, estimated separately for each 3-hour period, with its 95% confidence interval. Below 0: lower ground is selected. An SSF does not count staying nearby as a choice, so its intervals are narrower than the RSF’s.</p></li></ol></aside></section>
 <section id="quiz-3" class="slide level2">
 <h2>Quiz</h2>
-<div class="quiz">
+<div class="quiz poll" data-poll="s7-q4">
 <p>In an iSSA you find a <strong>positive</strong> coefficient on <code>sl_:forest_start</code>. What does it mean?</p>
 <ul class="task-list">
 <li><label><input type="checkbox">The animal selects forest</label></li>
@@ -690,9 +699,12 @@ P(\text{step } j \text{ chosen}) =
 <li><label><input type="checkbox">Steps ending in forest are longer</label></li>
 <li><label><input type="checkbox" checked="">The animal takes longer steps when starting from forest — it moves through forest faster</label></li>
 </ul>
-<div class="quiz-feedback">
-<p>An interaction with <code>sl_</code> changes the <strong>movement kernel</strong>, and <code>_start</code> is the habitat where the step begins: from forest, steps are longer. The animal is probably <strong>crossing</strong> the forest rather than using it. It can still select forest (<code>forest_end</code> &gt; 0): where it goes and how it moves are separate questions.</p>
 </div>
+</section>
+<section id="the-answer-3" class="slide level2">
+<h2>The answer</h2>
+<div class="poll-feedback" data-poll="s7-q4">
+<p>An interaction with <code>sl_</code> changes the <strong>movement kernel</strong>, and <code>_start</code> is the habitat where the step begins: from forest, steps are longer. The animal is probably <strong>crossing</strong> the forest rather than using it. It can still select forest (<code>forest_end</code> &gt; 0): where it goes and how it moves are separate questions.</p>
 </div>
 </section></section>
 <section>
@@ -833,7 +845,7 @@ P(\text{step } j \text{ chosen}) =
 </section>
 <section id="quiz-4" class="slide level2">
 <h2>Quiz</h2>
-<div class="quiz">
+<div class="quiz poll" data-poll="s7-q5">
 <p>You fit an iSSA with 10 control steps per stratum, then refit with 100. The coefficients barely move, and the standard errors shrink by only a few percent. What does this tell you?</p>
 <ul class="task-list">
 <li><label><input type="checkbox">Use 1,000 controls: the standard errors will keep shrinking</label></li>
@@ -841,9 +853,12 @@ P(\text{step } j \text{ chosen}) =
 <li><label><input type="checkbox" checked="">Availability is already well described. Only more steps, or more animals, would add information</label></li>
 <li><label><input type="checkbox">The model with 100 controls is overfitted</label></li>
 </ul>
-<div class="quiz-feedback">
-<p>Control steps describe <strong>what was available</strong>, which you can sample as finely as you like. They are not extra observations of the animal’s choices. Your real sample size is the number of <strong>steps</strong> and, for conclusions about a population, the number of <strong>animals</strong>.</p>
 </div>
+</section>
+<section id="the-answer-4" class="slide level2">
+<h2>The answer</h2>
+<div class="poll-feedback" data-poll="s7-q5">
+<p>Control steps describe <strong>what was available</strong>, which you can sample as finely as you like. They are not extra observations of the animal’s choices. Your real sample size is the number of <strong>steps</strong> and, for conclusions about a population, the number of <strong>animals</strong>.</p>
 </div>
 </section>
 <section id="rsf-or-ssf" class="slide level2">
@@ -1259,6 +1274,8 @@ P(\text{step } j \text{ chosen}) =
 
         var fb = quiz.querySelector(":scope > .quiz-feedback");
         if (fb) fb.classList.add("quiz-hidden");
+        // Live quizzes (.poll, see poll.html) are answered on phones, not by clicking here.
+        var isPoll = quiz.classList.contains("poll");
 
         Array.prototype.forEach.call(list.children, function (li) {
           var box = li.querySelector('input[type="checkbox"]');
@@ -1267,6 +1284,7 @@ P(\text{step } j \text{ chosen}) =
           // Pandoc wraps task-list items in <label>; unwrap so the whole row is clickable.
           var label = li.querySelector("label");
           if (label) { while (label.firstChild) li.insertBefore(label.firstChild, label); label.remove(); }
+          if (isPoll) return;
           li.setAttribute("role", "button");
           li.setAttribute("tabindex", "0");
           li.addEventListener("click", function () { revealAnswer(quiz, li); });
@@ -1275,6 +1293,7 @@ P(\text{step } j \text{ chosen}) =
           });
         });
 
+        if (isPoll) return;
         var reset = document.createElement("button");
         reset.className = "quiz-reset";
         reset.type = "button";
@@ -1294,6 +1313,363 @@ P(\text{step } j \text{ chosen}) =
       // Reveal.js builds some slides lazily; re-scan on every slide change.
       document.addEventListener("ready", initAll);
       if (window.Reveal && window.Reveal.on) window.Reveal.on("slidechanged", initAll);
+    })();
+    </script>
+    <!-- ---------------------------------------------------------------
+       Live quizzes for the slides. Students scan a QR code and vote on
+       their phones (poll/index.html); votes are stored in Firebase.
+
+       Authoring, in a deck that includes this file after quiz.html:
+
+         ## Quiz
+
+         ::: {.quiz .poll poll="s7-q1"}
+         Question text
+
+         - [ ] option A
+         - [x] option B   (the correct one; several [x] are allowed)
+         :::
+
+         ---
+
+         ## The answer
+
+         ::: {.poll-feedback poll="s7-q1"}
+         The explanation.
+         :::
+
+       How it works in class
+       - The question slide shows a QR code (click it to enlarge), the number
+         of votes and a live bar behind each option. Voting opens when the
+         slide is shown and closes when you move forward.
+       - The answer slide shows the explanation only if the correct option(s)
+         got at least half of the votes; otherwise the slide stays blank.
+         Press A on the answer slide to show it anyway.
+       - Going back to a question within 20 minutes shows the closed result,
+         with a button to reopen voting. Later, voting starts afresh.
+       - Without Firebase (no config, or no internet) answer slides behave
+         like ordinary slides.
+    ---------------------------------------------------------------- -->
+    <style>
+    .reveal div.quiz.poll {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 250px;
+      column-gap: 1em;
+      align-items: start;
+    }
+    .reveal div.quiz.poll > * { grid-column: 1; }
+    .reveal div.quiz.poll > .poll-panel { grid-column: 2; grid-row: 1 / span 20; }
+    .reveal div.quiz.poll > ul.quiz-options > li {
+      cursor: default;
+      padding-right: 2.4em;
+      background-image: linear-gradient(to right, rgba(31, 111, 120, 0.22) var(--share, 0%),
+                                        transparent var(--share, 0%));
+      transition: background-size 0.3s ease;
+    }
+    .reveal div.quiz.poll > ul.quiz-options > li:hover {
+      transform: none;
+      border-color: var(--quiz-border);
+    }
+    .reveal div.quiz.poll .poll-count {
+      position: absolute;
+      right: 0.6em;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 700;
+      color: var(--quiz-accent);
+    }
+    .reveal .poll-panel { text-align: center; margin: 0; }
+    .reveal .poll-panel p { margin: 0.15em 0; line-height: 1.25; }
+    .reveal .poll-panel .poll-qr {
+      width: 230px;
+      height: 230px;
+      margin: 0 auto 0.2em;
+      padding: 6px;
+      background: #fff;
+      border-radius: 6px;
+      cursor: zoom-in;
+    }
+    .reveal .poll-panel .poll-qr svg { display: block; width: 100%; height: 100%; }
+    .reveal .poll-panel .poll-qr.poll-no-qr { cursor: default; font-size: 0.6em; overflow-wrap: anywhere; }
+    .reveal .poll-panel .poll-total { font-weight: 700; }
+    .reveal .poll-panel .poll-state { opacity: 0.75; }
+    .reveal .poll-panel button.poll-reopen {
+      margin-top: 0.3em;
+      font-size: 1em;
+      padding: 0.15em 0.6em;
+      border-radius: 999px;
+      border: 1px solid var(--quiz-border);
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    .poll-zoom {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.97);
+      cursor: zoom-out;
+    }
+    .poll-zoom svg { width: min(86vh, 86vw); height: min(86vh, 86vw); }
+    .reveal .poll-feedback {
+      margin-top: 0.5em;
+      padding: 0.45em 0.7em;
+      border-radius: 6px;
+      background: rgba(31, 111, 120, 0.12);
+      border-left: 3px solid var(--quiz-accent);
+    }
+    .reveal .poll-feedback > :first-child { margin-top: 0; }
+    .reveal .poll-feedback > :last-child { margin-bottom: 0; }
+    /* An answer slide whose explanation is withheld appears blank. */
+    .reveal .slides section.poll-blank > * { visibility: hidden; }
+    @media print {
+      .reveal .slides section.poll-blank > * { visibility: visible; }
+      .reveal .poll-panel { display: none; }
+    }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    <script src="../../poll/config.js"></script>
+    <script>
+    (function () {
+      "use strict";
+      var C = window.POLL_CONFIG || {};
+      var KEEP_OPEN = 3 * 3600e3;     // an open round older than this is stale
+      var KEEP_CLOSED = 20 * 60e3;    // back to a question within this time: show the closed result
+      var CONNECT_TIMEOUT = 10e3;     // no answer from Firebase by then: behave like ordinary slides
+      var ID = /^s\d{1,2}-q\d{1,2}$/;
+
+      var polls = {};       // id -> question slide parts
+      var votes = {};       // id -> votes as stored in Firebase: {uid: {c: "B", t: server ms}}
+      var memory = {};      // rounds, if localStorage is unavailable
+      var forced = {};      // id -> true when A was pressed on the answer slide
+      var offset = 0;       // server clock minus this computer's clock, ms
+      var mode = "off";     // "off", "connecting" or "live"
+      var connected = false;
+      var started = false;
+
+      // A deck inside the speaker view (or any other frame) only displays:
+      // opening and closing voting is left to the main window.
+      var passive = window.self !== window.top || /[?&]receiver/.test(location.search);
+
+      // ---- rounds: when voting opened and closed, in this computer's clock ----
+      function storeKey(id) { return "animtrack-poll:" + location.pathname + ":" + id; }
+      function load(id) {
+        try { var v = localStorage.getItem(storeKey(id)); if (v) return JSON.parse(v); } catch (e) {}
+        return memory[id] || null;
+      }
+      function save(id, r) {
+        memory[id] = r;
+        try { localStorage.setItem(storeKey(id), JSON.stringify(r)); } catch (e) {}
+      }
+      function openRound(id) {
+        var r = load(id), now = Date.now();
+        if (r && !r.close && now - r.open < KEEP_OPEN) return;      // still open: keep counting
+        if (r && r.close && now - r.close < KEEP_CLOSED) return;   // just closed: show the result
+        save(id, { open: now, close: null });
+      }
+      function closeRound(id) {
+        var r = load(id);
+        if (r && !r.close) { r.close = Date.now(); save(id, r); }
+      }
+
+      // ---- counting ----
+      function tally(id) {
+        var p = polls[id], r = load(id), v = votes[id] || {};
+        var counts = p.items.map(function () { return 0; }), total = 0, correct = 0;
+        if (r) Object.keys(v).forEach(function (uid) {
+          var e = v[uid];
+          if (!e || typeof e.c !== "string" || typeof e.t !== "number") return;
+          var t = e.t - offset;                                     // server time -> this computer's clock
+          if (t < r.open || (r.close && t > r.close)) return;
+          var i = e.c.charCodeAt(0) - 65;
+          if (i < 0 || i >= counts.length) return;
+          counts[i]++; total++;
+          if (p.correct[i]) correct++;
+        });
+        return { counts: counts, total: total, correct: correct, round: r };
+      }
+
+      // ---- question slides ----
+      function voteUrl(id, n) {
+        var base = C.voteUrl || new URL("../../poll/", location.href).href;
+        return base + "?q=" + encodeURIComponent(id) + "&n=" + n;
+      }
+      function drawQR(el, url) {
+        if (typeof window.qrcode !== "function") {
+          el.classList.add("poll-no-qr");
+          el.textContent = url;
+          return false;
+        }
+        var q = window.qrcode(0, "M");
+        q.addData(url);
+        q.make();
+        el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+        return true;
+      }
+      function zoom(url) {
+        var o = document.createElement("div");
+        o.className = "poll-zoom";
+        o.title = "Click to close";
+        drawQR(o, url);
+        o.addEventListener("click", function () { o.remove(); });
+        document.body.appendChild(o);
+      }
+      function para(cls, text) {
+        var e = document.createElement("p");
+        e.className = cls;
+        e.textContent = text || "";
+        return e;
+      }
+      function setup(quiz) {
+        var id = quiz.getAttribute("data-poll");
+        if (!id || !ID.test(id) || polls[id]) return;
+        var list = quiz.querySelector(":scope > ul");
+        if (!list) return;
+        var items = Array.prototype.slice.call(list.children);
+        var correct = items.map(function (li) {
+          if (li.dataset.correct) return li.dataset.correct === "true";
+          var box = li.querySelector('input[type="checkbox"]');
+          return !!(box && box.checked);
+        });
+        items.forEach(function (li) {
+          var s = document.createElement("span");
+          s.className = "poll-count";
+          li.appendChild(s);
+        });
+        var url = voteUrl(id, items.length);
+        var panel = document.createElement("div");
+        panel.className = "poll-panel";
+        var qr = document.createElement("div");
+        qr.className = "poll-qr";
+        qr.title = "Click to enlarge";
+        if (drawQR(qr, url)) qr.addEventListener("click", function () { zoom(url); });
+        var total = para("poll-total"), state = para("poll-state");
+        var reopen = document.createElement("button");
+        reopen.type = "button";
+        reopen.className = "poll-reopen";
+        reopen.textContent = "↺ reopen voting";
+        reopen.hidden = true;
+        reopen.addEventListener("click", function () {
+          if (passive) return;
+          save(id, { open: Date.now(), close: null });
+          refresh();
+        });
+        panel.appendChild(qr);
+        panel.appendChild(para("poll-hint", "Scan to vote"));
+        panel.appendChild(total);
+        panel.appendChild(state);
+        panel.appendChild(reopen);
+        quiz.appendChild(panel);
+        polls[id] = { quiz: quiz, items: items, correct: correct, total: total, state: state, reopen: reopen };
+      }
+      function draw(id) {
+        var p = polls[id], s = tally(id), r = s.round;
+        p.items.forEach(function (li, i) {
+          var share = s.total ? 100 * s.counts[i] / s.total : 0;
+          li.style.setProperty("--share", share.toFixed(1) + "%");
+          li.querySelector(".poll-count").textContent = mode === "live" && r ? String(s.counts[i]) : "";
+        });
+        if (mode === "off") {
+          p.total.textContent = "";
+          p.state.textContent = C.firebase && C.firebase.apiKey ? "voting unavailable" : "";
+        } else if (mode === "connecting") {
+          p.total.textContent = "";
+          p.state.textContent = "connecting…";
+        } else {
+          p.total.textContent = s.total + (s.total === 1 ? " vote" : " votes");
+          p.state.textContent = !r ? "" : r.close ? "voting closed" : connected ? "voting open" : "reconnecting…";
+        }
+        p.reopen.hidden = passive || mode !== "live" || !(r && r.close);
+      }
+
+      // ---- answer slides ----
+      function decide(section) {
+        if (!section) return;
+        var fb = section.querySelector(".poll-feedback[data-poll]");
+        if (!fb) return;
+        var id = fb.getAttribute("data-poll"), show;
+        if (forced[id] || !polls[id]) show = true;
+        else if (Object.prototype.hasOwnProperty.call(votes, id)) {
+          var s = tally(id);
+          show = s.total > 0 && s.correct / s.total >= 0.5;
+        }
+        else show = mode === "off";   // no live data at all: an ordinary slide; still loading: wait
+        section.classList.toggle("poll-blank", !show);
+      }
+
+      // ---- wiring ----
+      function pollsIn(slide) {
+        if (!slide) return [];
+        return Array.prototype.slice.call(slide.querySelectorAll("div.quiz.poll[data-poll]"))
+          .map(function (q) { return q.getAttribute("data-poll"); })
+          .filter(function (id) { return polls[id]; });
+      }
+      function refresh() {
+        Object.keys(polls).forEach(draw);
+        decide(window.Reveal && Reveal.getCurrentSlide());
+      }
+      function onSlide(ev) {
+        var prev = ev.previousSlide, cur = ev.currentSlide;
+        if (prev && cur && !passive) {
+          var all = Reveal.getSlides();
+          if (all.indexOf(cur) > all.indexOf(prev)) pollsIn(prev).forEach(closeRound);
+        }
+        if (!passive) pollsIn(cur).forEach(openRound);
+        refresh();
+      }
+      function connect() {
+        var ids = Object.keys(polls);
+        if (!ids.length) return;
+        if (!C.firebase || !C.firebase.apiKey || !C.firebase.databaseURL || !C.sdk) { mode = "off"; refresh(); return; }
+        mode = "connecting";
+        refresh();
+        var timer = setTimeout(function () { if (mode === "connecting") { mode = "off"; refresh(); } }, CONNECT_TIMEOUT);
+        Promise.all([import(C.sdk + "firebase-app.js"), import(C.sdk + "firebase-database.js")]).then(function (m) {
+          var app = m[0].initializeApp(C.firebase, "animtrack-slides");
+          var D = m[1], db = D.getDatabase(app);
+          D.onValue(D.ref(db, ".info/serverTimeOffset"), function (s) { offset = s.val() || 0; refresh(); });
+          D.onValue(D.ref(db, ".info/connected"), function (s) { connected = !!s.val(); refresh(); });
+          ids.forEach(function (id) {
+            D.onValue(D.ref(db, "polls/" + id), function (s) {
+              votes[id] = s.val() || {};
+              mode = "live";
+              clearTimeout(timer);
+              refresh();
+            }, function (err) { if (window.console) console.warn("Live quiz " + id + ":", err && err.message); });
+          });
+        }).catch(function (err) {
+          if (window.console) console.warn("Live quizzes unavailable:", err && err.message);
+          mode = "off";
+          refresh();
+        });
+      }
+      function start() {
+        if (started) return;
+        started = true;
+        document.querySelectorAll("div.quiz.poll[data-poll]").forEach(setup);
+        if (!Object.keys(polls).length && !document.querySelector(".poll-feedback[data-poll]")) return;
+        Reveal.on("slidechanged", onSlide);
+        Reveal.addKeyBinding({ keyCode: 65, key: "A", description: "Show a live-quiz answer anyway" }, function () {
+          var cur = Reveal.getCurrentSlide();
+          var fb = cur && cur.querySelector(".poll-feedback[data-poll]");
+          if (!fb) return;
+          var id = fb.getAttribute("data-poll");
+          forced[id] = !forced[id];
+          decide(cur);
+        });
+        window.addEventListener("storage", refresh);   // rounds changed by the main window
+        onSlide({ previousSlide: null, currentSlide: Reveal.getCurrentSlide() });
+        connect();
+      }
+      (function wait(tries) {
+        var R = window.Reveal;
+        if (R && R.isReady && R.isReady()) return start();
+        if (R && R.on) return R.on("ready", start);
+        if (tries < 400) setTimeout(function () { wait(tries + 1); }, 50);
+      })(0);
     })();
     </script>
     

@@ -10,7 +10,7 @@
   <meta name="generator" content="quarto-1.8.21">
 
   <meta name="author" content="Giuliano Colosimo">
-  <meta name="dcterms.date" content="2026-12-11">
+  <meta name="dcterms.date" content="2026-12-17">
   <title>Animal Tracking – Hidden Markov models and synthesis</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -215,7 +215,7 @@ Giuliano Colosimo
     </div>
 </div>
 
-  <p class="date">2026-12-11</p>
+  <p class="date">2026-12-17</p>
 </section>
 <section id="today" class="slide level2">
 <h2>Today</h2>
@@ -387,9 +387,9 @@ Giuliano Colosimo
 <p>On slide 9, Cilla and Toni (hourly fixes) have stay probabilities 0.55 (encamped) and 0.87 (moving). What is the expected dwell time in the encamped state?</p>
 <ul class="task-list">
 <li><label><input type="checkbox">0.55 hours</label></li>
-<li><label><input type="checkbox" checked="">About 2 hours</label></li>
 <li><label><input type="checkbox">About 8 hours</label></li>
 <li><label><input type="checkbox">Cannot be determined from the transition matrix alone</label></li>
+<li><label><input type="checkbox" checked="">About 2 hours</label></li>
 </ul>
 <div class="quiz-feedback">
 <p>For a Markov chain the expected number of consecutive steps in state <span class="math inline">\(i\)</span> is <span class="math inline">\(1/(1-\gamma_{ii})\)</span><sup>1</sup>. Here <span class="math inline">\(1/(1-0.55) \approx 2.2\)</span> steps of one hour: <strong>about 2 hours</strong>. The moving state gives about 8 hours. A 2-hour encamped state is a pause, not a night’s rest.</p>
@@ -604,8 +604,8 @@ Giuliano Colosimo
 <div class="quiz">
 <p>Your 2-state HMM gives state 1 a mean step of 15 m with near-uniform turning angles. You want to call it “foraging”. What is the minimum you need?</p>
 <ul class="task-list">
-<li><label><input type="checkbox">Nothing — short steps with random turns is the standard definition of foraging</label></li>
 <li><label><input type="checkbox" checked="">External evidence, because resting, sheltering and a dead animal all produce the same signature</label></li>
+<li><label><input type="checkbox">Nothing — short steps with random turns is the standard definition of foraging</label></li>
 <li><label><input type="checkbox">A lower AIC than the 3-state model</label></li>
 <li><label><input type="checkbox">A larger sample of animals</label></li>
 </ul>
@@ -844,38 +844,51 @@ Giuliano Colosimo
 <li><strong>Report effect sizes, not p-values.</strong> You chose the sample size.</li>
 </ul>
 </section>
-<section id="your-mini-project" class="slide level2">
-<h2>Your mini-project</h2>
-<div class="objectives">
-<ul>
-<li>One dataset, one clear question</li>
-<li>Today: a <strong>3–5 minute pitch</strong> — question, data, method, the pitfall you expect</li>
-<li>Then a reproducible Quarto report: question → cleaning → analysis → figures → limitations. Submit the <code>.qmd</code> <strong>and</strong> the rendered HTML</li>
-<li>See the <a href="../../syllabus.html">syllabus</a> for the marking criteria</li>
-</ul>
-</div>
-<div class="fragment">
-<div class="keyidea">
-<p>The paragraph on limitations is worth more marks than the analysis. Anyone can run <code>fit_issf()</code>. Knowing what it cannot tell you is the skill.</p>
-</div>
-</div>
-</section>
-<section id="mini-project-pitches" class="slide level2">
-<h2>Mini-project pitches</h2>
-<div class="objectives">
-<p><strong>3–5 minutes each, no more than three slides</strong></p>
-<ol type="1">
-<li><strong>The question</strong> — one sentence, answerable with the data</li>
-<li><strong>The data</strong> — which dataset, which animals, what sampling interval</li>
-<li><strong>The method</strong> — which session’s tools, and why they fit the question</li>
-<li><strong>The pitfall</strong> — what could make your answer wrong, and how you will check</li>
-</ol>
-</div>
-<div class="fragment">
-<div class="keyidea">
-<p>Examples: <em>“compare home-range estimates under two fix rates using simulated data”</em>; <em>“SSF for a second fisher — does forest selection hold?”</em>; <em>“do the buffalo’s HMM states match day and night?”</em></p>
-</div>
-</div>
+<section class="slide level2">
+
+<!--
+
+## Your mini-project
+
+::: {.objectives}
+- One dataset, one clear question
+- Today: a **3–5 minute pitch** — question, data, method, the pitfall you expect
+- Then a reproducible Quarto report: question → cleaning → analysis →
+  figures → limitations. Submit the `.qmd` **and** the rendered HTML
+- See the [syllabus](../../syllabus.qmd) for the marking criteria
+:::
+
+. . .
+
+::: {.keyidea}
+The paragraph on limitations is worth more marks than the analysis. Anyone can
+run `fit_issf()`. Knowing what it cannot tell you is the skill.
+:::
+
+---
+
+## Mini-project pitches
+
+::: {.objectives}
+**3–5 minutes each, no more than three slides**
+
+1. **The question** — one sentence, answerable with the data
+2. **The data** — which dataset, which animals, what sampling interval
+3. **The method** — which session's tools, and why they fit the question
+4. **The pitfall** — what could make your answer wrong, and how you will check
+:::
+
+. . .
+
+::: {.keyidea}
+Examples: *"compare home-range estimates under two fix rates using simulated
+data"*; *"SSF for a second fisher — does forest selection hold?"*; *"do the
+buffalo's HMM states match day and night?"*
+:::
+
+---
+
+-->
 </section>
 <section id="section" class="slide level2 center">
 <h2></h2>

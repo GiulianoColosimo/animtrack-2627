@@ -56,6 +56,8 @@
 
     var fb = quiz.querySelector(":scope > .quiz-feedback");
     if (fb) fb.classList.add("quiz-hidden");
+    // Live quizzes (.poll, see poll.html) are answered on phones, not by clicking here.
+    var isPoll = quiz.classList.contains("poll");
 
     Array.prototype.forEach.call(list.children, function (li) {
       var box = li.querySelector('input[type="checkbox"]');
@@ -64,6 +66,7 @@
       // Pandoc wraps task-list items in <label>; unwrap so the whole row is clickable.
       var label = li.querySelector("label");
       if (label) { while (label.firstChild) li.insertBefore(label.firstChild, label); label.remove(); }
+      if (isPoll) return;
       li.setAttribute("role", "button");
       li.setAttribute("tabindex", "0");
       li.addEventListener("click", function () { revealAnswer(quiz, li); });
@@ -72,6 +75,7 @@
       });
     });
 
+    if (isPoll) return;
     var reset = document.createElement("button");
     reset.className = "quiz-reset";
     reset.type = "button";

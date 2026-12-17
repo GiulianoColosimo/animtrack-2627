@@ -8,6 +8,8 @@ project:
     - "!README.md"
   resources:
     - .nojekyll             # tells GitHub Pages to serve docs/ as-is, without Jekyll
+    - poll/index.html       # live-quiz voting page for phones (see assets/poll.html)
+    - poll/config.js        # Firebase settings shared by that page and the slides
 
 execute:
   freeze: auto              # cache R results; CI/Pages never needs to run R

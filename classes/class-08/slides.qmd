@@ -484,9 +484,10 @@ On slide 9, Cilla and Toni (hourly fixes) have stay probabilities 0.55
 encamped state?
 
 - [ ] 0.55 hours
-- [x] About 2 hours
 - [ ] About 8 hours
 - [ ] Cannot be determined from the transition matrix alone
+- [x] About 2 hours
+
 
 ::: {.quiz-feedback}
 For a Markov chain the expected number of consecutive steps in state $i$ is
@@ -833,8 +834,8 @@ describe them by their parameters.
 Your 2-state HMM gives state 1 a mean step of 15 m with near-uniform turning
 angles. You want to call it "foraging". What is the minimum you need?
 
-- [ ] Nothing — short steps with random turns is the standard definition of foraging
 - [x] External evidence, because resting, sheltering and a dead animal all produce the same signature
+- [ ] Nothing — short steps with random turns is the standard definition of foraging
 - [ ] A lower AIC than the 3-state model
 - [ ] A larger sample of animals
 
@@ -1191,6 +1192,8 @@ exactly as for the habitat-selection models of Session 7.
 
 ---
 
+<!--
+
 ## Your mini-project
 
 ::: {.objectives}
@@ -1230,6 +1233,8 @@ buffalo's HMM states match day and night?"*
 :::
 
 ---
+
+-->
 
 ## {.center}
 

@@ -1,0 +1,16 @@
+{
+  "rules": {
+    "polls": {
+      "$poll": {
+        ".read": "$poll.matches(/^s[0-9]{1,2}-q[0-9]{1,2}$/)",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && $poll.matches(/^s[0-9]{1,2}-q[0-9]{1,2}$/)",
+          ".validate": "newData.hasChildren(['c', 't'])",
+          "c": { ".validate": "newData.isString() && newData.val().matches(/^[A-H]$/)" },
+          "t": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

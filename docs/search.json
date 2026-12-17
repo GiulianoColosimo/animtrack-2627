@@ -3861,7 +3861,7 @@
     "href": "classes/class-07/slides.html#today",
     "title": "Habitat selection on the move",
     "section": "Today",
-    "text": "Today\n\nInternal state Motion capacity Navigation capacity External factors Movement path\n\nWhere does an animal go, given what is available to it — and how does the environment change the way it moves? Today separates those two questions and then fits them together.",
+    "text": "Today\n\nInternal state Motion capacity Navigation capacity External factors Movement path\n\nWhere does an animal go, given what is available to it, and how does the environment change the way it moves? Today separates those two questions and then fits them together.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3887,7 +3887,7 @@
     "href": "classes/class-07/slides.html#selection-is-a-comparison",
     "title": "Habitat selection on the move",
     "section": "Selection is a comparison",
-    "text": "Selection is a comparison\nAn animal selects a resource when it uses it disproportionately to its availability.\n\nUse alone tells you nothing. A wolf in a landscape that is 95% forest will be found mostly in forest whether or not it prefers forest\nSo every selection analysis needs two samples:\n\nUsed — where the animal was\nAvailable — where it could have been\n\n\n\nThe second sample is not data. You construct it, and the construction encodes a hypothesis. Most disagreements about habitat selection results are disagreements about availability.",
+    "text": "Selection is a comparison\nAn animal selects a resource when it uses it disproportionately to its availability.\n\nUse alone tells you nothing. A wolf in a landscape that is 95% forest will be found mostly in forest whether or not it prefers forest\nSo every selection analysis needs two samples:\n\nUsed: where the animal was\nAvailable: where it could have been\n\n\n\nThe second sample is not data. You construct it, and the construction encodes a hypothesis. Most disagreements about habitat selection results are disagreements about availability.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3900,7 +3900,7 @@
     "href": "classes/class-07/slides.html#used-and-available-for-one-fisher",
     "title": "Habitat selection on the move",
     "section": "Used and available, for one fisher",
-    "text": "Used and available, for one fisher\n\nFigure produced with own R code · data: fisher Lupe, LaPoint et al. (2013), via amt\nGreen: forest. Almost every fix is in forest — but so is almost everything available. The signal is in the comparison: outside forest, Lupe turns up 5 times less often than availability predicts.",
+    "text": "Used and available, for one fisher\n\nFigure produced with own R code · data: fisher Lupe, LaPoint et al. (2013), via amt\nGreen: forest. Almost every fix is in forest, but so is almost everything available. The signal is in the comparison: outside forest, Lupe turns up 5 times less often than availability predicts.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3926,7 +3926,7 @@
     "href": "classes/class-07/slides.html#quiz",
     "title": "Habitat selection on the move",
     "section": "Quiz",
-    "text": "Quiz\n\nTwo studies of the same wolf population reach opposite conclusions about selection for roads. Study A used available points drawn from the whole national park; study B drew them from within each wolf’s home range. Who is right?\n\nStudy A — a larger availability domain is more objective\nStudy B — home ranges are the only biologically meaningful domain\nBoth, and they answer different questions\nNeither; the analysis is invalid without known absences\n\n\nStudy A asks a second-order question: where in the park do wolves settle? Study B asks a third-order one: within its home range, does a wolf approach roads? Wolves may settle far from roads (avoidance) and still travel along them once there (selection). Always state the order and the availability domain.",
+    "text": "Quiz\n\nTwo studies of the same wolf population reach opposite conclusions about selection for roads. Study A used available points drawn from the whole national park; study B drew them from within each wolf’s home range. Who is right?\n\nStudy A — a larger availability domain is more objective\nStudy B — home ranges are the only biologically meaningful domain\nBoth, and they answer different questions\nNeither; the analysis is invalid without known absences",
     "crumbs": [
       "Home",
       "Sessions",
@@ -3991,7 +3991,7 @@
     "href": "classes/class-07/slides.html#quiz-1",
     "title": "Habitat selection on the move",
     "section": "Quiz",
-    "text": "Quiz\n\nYour RSF gives a coefficient of 0.69 for a standardised NDVI covariate. What can you correctly say?\n\nThere is a 69% probability the animal uses high-NDVI areas\nA one-SD increase in NDVI roughly doubles the relative probability of use\nNDVI explains 69% of the variation in use\nThe animal uses high-NDVI areas 69% of the time\n\n\nRSF coefficients are on the log scale, so the effect is multiplicative: \\(e^{0.69} \\approx 2\\)1. A one-standard-deviation (SD) increase in NDVI doubles the relative probability of use, holding the other covariates fixed. Absolute probabilities are not available: the intercept depends on how many available points you happened to draw.\n\n\n\\(e^{0.69}\\): 2.718 raised to the power 0.69. \\(\\approx\\): “approximately equal to”.",
+    "text": "Quiz\n\nYour RSF gives a coefficient of 0.69 for a standardised NDVI covariate. What can you correctly say?\n\nThere is a 69% probability the animal uses high-NDVI areas\nNDVI explains 69% of the variation in use\nThe animal uses high-NDVI areas 69% of the time\nA one-SD increase in NDVI roughly doubles the relative probability of use",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4004,7 +4004,7 @@
     "href": "classes/class-07/slides.html#three-decisions",
     "title": "Habitat selection on the move",
     "section": "Three decisions",
-    "text": "Three decisions\n\nThe domain. Study area? MCP? KDE? Buffer around the track? This is your choice of Johnson order.\nHow many points. Too few and the estimates are noisy; the coefficients should stabilise as you add more. Check that they do.\nHow they are distributed. Uniform random is the default. But should inaccessible areas (open water, cliffs, the other side of a motorway) be “available” at all?\n\n\nChanging the availability domain can reverse the sign of a coefficient. This is not a flaw in the method — it is the method working. Different domains ask different questions.",
+    "text": "Three decisions\n\nThe domain. Study area? MCP? KDE? Buffer around the track? This is your choice of Johnson order.\nHow many points. Too few and the estimates are noisy; the coefficients should stabilise as you add more. Check that they do.\nHow they are distributed. Uniform random is the default. But should inaccessible areas (open water, cliffs, the other side of a motorway) be “available” at all?\n\n\nChanging the availability domain can reverse the sign of a coefficient. This is not a flaw in the method, it is the method working. Different domains ask different questions.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4043,7 +4043,7 @@
     "href": "classes/class-07/slides.html#the-design",
     "title": "Habitat selection on the move",
     "section": "The design",
-    "text": "The design\nFor each observed step:\n\nTake the starting point \\(\\mathbf{x}_{t}\\)\nDraw \\(k\\) control steps from the animal’s own distributions of step length and turning angle\nThat gives one stratum: 1 used step + \\(k\\) available steps, all from the same starting point at the same time1\nCompare them with conditional logistic regression\n\nBecause the comparison is within a stratum, everything constant at that moment — time of day, season, the animal’s internal state, its identity — cancels out. That is a remarkably clean piece of control.\n\\(\\mathbf{x}_t\\): the animal’s position at time \\(t\\). \\(k\\): the number of control steps drawn for each observed step.",
+    "text": "The design\nFor each observed step:\n\nTake the starting point \\(\\mathbf{x}_{t}\\)\nDraw \\(k\\) control steps from the animal’s own distributions of step length and turning angle\nThat gives one stratum: 1 used step + \\(k\\) available steps, all from the same starting point at the same time1\nCompare them with conditional logistic regression\n\nBecause the comparison is within a stratum, everything constant at that moment (time of day, season, the animal’s internal state, its identity) cancels out. That is a remarkably clean piece of control.\n\\(\\mathbf{x}_t\\): the animal’s position at time \\(t\\). \\(k\\): the number of control steps drawn for each observed step.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4095,7 +4095,7 @@
     "href": "classes/class-07/slides.html#quiz-2",
     "title": "Habitat selection on the move",
     "section": "Quiz",
-    "text": "Quiz\n\nWhy does a step selection function include strata(step_id_)?\n\nBecause each used step is compared only with the control steps drawn from its own starting point and time\nTo account for repeated measures on the same animal\nTo weight the available points correctly\nIt is optional; it only speeds up fitting\n\n\nThe stratum is the design: each observed step is compared only with controls from the same place and time. Whatever is constant within it (hour, season, the animal itself) is controlled for automatically. Having several animals is a separate issue: fit one model per animal, or a mixed model (Muff et al. 2020).",
+    "text": "Quiz\n\nWhy does a step selection function include strata(step_id_)?\n\nBecause each used step is compared only with the control steps drawn from its own starting point and time\nTo account for repeated measures on the same animal\nTo weight the available points correctly\nIt is optional; it only speeds up fitting",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4108,7 +4108,7 @@
     "href": "classes/class-07/slides.html#the-circularity-problem",
     "title": "Habitat selection on the move",
     "section": "The circularity problem",
-    "text": "The circularity problem\nTo generate control steps you need the animal’s step-length and turning-angle distributions. But those distributions are themselves affected by habitat — an animal moves slowly in good habitat and fast through bad.\n\nEstimate them from the raw data, and they are already contaminated by selection\nUse them to define availability, and you bake the contamination in\nThe estimated selection coefficients are then biased\n\n\nIntegrated step selection analysis (Avgar et al. 2016) solves this by estimating the movement kernel and the selection coefficients simultaneously, from the same model.",
+    "text": "The circularity problem\nTo generate control steps you need the animal’s step-length and turning-angle distributions. But those distributions are themselves affected by habitat ( an animal usually moves slowly in good habitat and fast through bad).\n\nEstimate them from the raw data, and they are already contaminated by selection\nUse them to define availability, and you bake the contamination in\nThe estimated selection coefficients are then biased\n\n\nIntegrated step selection analysis (Avgar et al. 2016) solves this by estimating the movement kernel and the selection coefficients simultaneously, from the same model.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4134,7 +4134,7 @@
     "href": "classes/class-07/slides.html#reading-the-movement-coefficients",
     "title": "Habitat selection on the move",
     "section": "Reading the movement coefficients",
-    "text": "Reading the movement coefficients\nIf controls were drawn from a gamma with shape \\(k\\) and scale \\(\\theta\\)1:\n\n\n\n\n\n\n\nTerm\nEffect on the realised kernel\n\n\n\n\n\\(\\beta_{\\log(sl)}\\)\nadjusts shape: \\(k_{\\text{real}} = k + \\beta_{\\log(sl)}\\)\n\n\n\\(\\beta_{sl}\\)\nadjusts scale: \\(1/\\theta_{\\text{real}} = 1/\\theta - \\beta_{sl}\\)\n\n\n\\(\\beta_{\\cos(ta)}\\)\nadjusts concentration: \\(\\kappa_{\\text{real}} = \\kappa + \\beta_{\\cos(ta)}\\)\n\n\n\n\n\nA positive \\(\\beta_{\\cos(ta)}\\) means the animal moves more directionally than your tentative distribution assumed. amt::update_gamma() and update_vonmises() do this arithmetic for you — use them rather than doing it by hand.\n\n\n\\(k\\), \\(\\theta\\) (theta): shape and scale of the gamma step lengths; their product is the mean step. \\(\\kappa\\) (kappa): concentration of the turning angles; higher means straighter. “real”: the realised value, after the correction. \\(\\beta_{sl}\\), \\(\\beta_{\\log(sl)}\\), \\(\\beta_{\\cos(ta)}\\): coefficients of step length, its logarithm and the cosine of the turning angle.",
+    "text": "Reading the movement coefficients\nIf controls were drawn from a gamma with shape \\(k\\) and scale \\(\\theta\\)1:\n\n\n\n\n\n\n\nTerm\nEffect on the realised kernel\n\n\n\n\n\\(\\beta_{\\log(sl)}\\)\nadjusts shape: \\(k_{\\text{real}} = k + \\beta_{\\log(sl)}\\)\n\n\n\\(\\beta_{sl}\\)\nadjusts scale: \\(1/\\theta_{\\text{real}} = 1/\\theta - \\beta_{sl}\\)\n\n\n\\(\\beta_{\\cos(ta)}\\)\nadjusts concentration: \\(\\kappa_{\\text{real}} = \\kappa + \\beta_{\\cos(ta)}\\)\n\n\n\n\n\nA positive \\(\\beta_{\\cos(ta)}\\) means the animal moves more directionally than your tentative distribution assumed. amt::update_gamma() and update_vonmises() do this arithmetic for you. Use them rather than doing it by hand.\n\n\n\\(k\\), \\(\\theta\\) (theta): shape and scale of the gamma step lengths; their product is the mean step. \\(\\kappa\\) (kappa): concentration of the turning angles; higher means straighter. “real”: the realised value, after the correction. \\(\\beta_{sl}\\), \\(\\beta_{\\log(sl)}\\), \\(\\beta_{\\cos(ta)}\\): coefficients of step length, its logarithm and the cosine of the turning angle.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4173,7 +4173,7 @@
     "href": "classes/class-07/slides.html#quiz-3",
     "title": "Habitat selection on the move",
     "section": "Quiz",
-    "text": "Quiz\n\nIn an iSSA you find a positive coefficient on sl_:forest_start. What does it mean?\n\nThe animal selects forest\nForest patches are larger than other patches\nSteps ending in forest are longer\nThe animal takes longer steps when starting from forest — it moves through forest faster\n\n\nAn interaction with sl_ changes the movement kernel, and _start is the habitat where the step begins: from forest, steps are longer. The animal is probably crossing the forest rather than using it. It can still select forest (forest_end &gt; 0): where it goes and how it moves are separate questions.",
+    "text": "Quiz\n\nIn an iSSA you find a positive coefficient on sl_:forest_start. What does it mean?\n\nThe animal selects forest\nForest patches are larger than other patches\nSteps ending in forest are longer\nThe animal takes longer steps when starting from forest — it moves through forest faster",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4264,7 +4264,7 @@
     "href": "classes/class-07/slides.html#quiz-4",
     "title": "Habitat selection on the move",
     "section": "Quiz",
-    "text": "Quiz\n\nYou fit an iSSA with 10 control steps per stratum, then refit with 100. The coefficients barely move, and the standard errors shrink by only a few percent. What does this tell you?\n\nUse 1,000 controls: the standard errors will keep shrinking\nThe model is wrong, because ten times more data should help more\nAvailability is already well described. Only more steps, or more animals, would add information\nThe model with 100 controls is overfitted\n\n\nControl steps describe what was available, which you can sample as finely as you like. They are not extra observations of the animal’s choices. Your real sample size is the number of steps and, for conclusions about a population, the number of animals.",
+    "text": "Quiz\n\nYou fit an iSSA with 10 control steps per stratum, then refit with 100. The coefficients barely move, and the standard errors shrink by only a few percent. What does this tell you?\n\nUse 1,000 controls: the standard errors will keep shrinking\nThe model is wrong, because ten times more data should help more\nAvailability is already well described. Only more steps, or more animals, would add information\nThe model with 100 controls is overfitted",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4433,7 +4433,7 @@
     "href": "classes/class-08/slides.html#quiz",
     "title": "Hidden Markov models and synthesis",
     "section": "Quiz",
-    "text": "Quiz\n\nOn slide 9, Cilla and Toni (hourly fixes) have stay probabilities 0.55 (encamped) and 0.87 (moving). What is the expected dwell time in the encamped state?\n\n0.55 hours\nAbout 2 hours\nAbout 8 hours\nCannot be determined from the transition matrix alone\n\n\nFor a Markov chain the expected number of consecutive steps in state \\(i\\) is \\(1/(1-\\gamma_{ii})\\)1. Here \\(1/(1-0.55) \\approx 2.2\\) steps of one hour: about 2 hours. The moving state gives about 8 hours. A 2-hour encamped state is a pause, not a night’s rest.\nThe dwell time depends on the sampling interval: sampled every 2 hours, the same animal misses its short bouts and seems to stay longer in each state (section 3). It is also a checkable prediction: if you know from observation how long a behaviour lasts, compare it with this number.\n\n\n\\(\\gamma_{ii}\\): the probability of staying in state \\(i\\) from one hour to the next (0.55 for the encamped state). \\(\\approx\\): approximately equal to.",
+    "text": "Quiz\n\nOn slide 9, Cilla and Toni (hourly fixes) have stay probabilities 0.55 (encamped) and 0.87 (moving). What is the expected dwell time in the encamped state?\n\n0.55 hours\nAbout 8 hours\nCannot be determined from the transition matrix alone\nAbout 2 hours\n\n\nFor a Markov chain the expected number of consecutive steps in state \\(i\\) is \\(1/(1-\\gamma_{ii})\\)1. Here \\(1/(1-0.55) \\approx 2.2\\) steps of one hour: about 2 hours. The moving state gives about 8 hours. A 2-hour encamped state is a pause, not a night’s rest.\nThe dwell time depends on the sampling interval: sampled every 2 hours, the same animal misses its short bouts and seems to stay longer in each state (section 3). It is also a checkable prediction: if you know from observation how long a behaviour lasts, compare it with this number.\n\n\n\\(\\gamma_{ii}\\): the probability of staying in state \\(i\\) from one hour to the next (0.55 for the encamped state). \\(\\approx\\): approximately equal to.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -4524,7 +4524,7 @@
     "href": "classes/class-08/slides.html#quiz-2",
     "title": "Hidden Markov models and synthesis",
     "section": "Quiz",
-    "text": "Quiz\n\nYour 2-state HMM gives state 1 a mean step of 15 m with near-uniform turning angles. You want to call it “foraging”. What is the minimum you need?\n\nNothing — short steps with random turns is the standard definition of foraging\nExternal evidence, because resting, sheltering and a dead animal all produce the same signature\nA lower AIC than the 3-state model\nA larger sample of animals\n\n\nThe model returns state 1, not foraging. Short steps with random turns also fit resting, ruminating, sheltering from heat, a dropped collar or a dead animal; at 15 m, much of the movement is GPS error.\nYou need evidence from outside the track: accelerometers, direct observation, known daily patterns. Without it, describe the state by its parameters: “a low-displacement state (mean step 15 m)”.",
+    "text": "Quiz\n\nYour 2-state HMM gives state 1 a mean step of 15 m with near-uniform turning angles. You want to call it “foraging”. What is the minimum you need?\n\nExternal evidence, because resting, sheltering and a dead animal all produce the same signature\nNothing — short steps with random turns is the standard definition of foraging\nA lower AIC than the 3-state model\nA larger sample of animals\n\n\nThe model returns state 1, not foraging. Short steps with random turns also fit resting, ruminating, sheltering from heat, a dropped collar or a dead animal; at 15 m, much of the movement is GPS error.\nYou need evidence from outside the track: accelerometers, direct observation, known daily patterns. Without it, describe the state by its parameters: “a low-displacement state (mean step 15 m)”.",
     "crumbs": [
       "Home",
       "Sessions",
@@ -5341,6 +5341,71 @@
       "Sessions",
       "8 · Hidden Markov models",
       "Slides — States, frontier, synthesis"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#the-answer",
+    "href": "classes/class-07/slides.html#the-answer",
+    "title": "Habitat selection on the move",
+    "section": "The answer",
+    "text": "The answer\n\nStudy A asks a second-order question: where in the park do wolves settle? Study B asks a third-order one: within its home range, does a wolf approach roads? Wolves may settle far from roads (avoidance) and still travel along them once there (selection). Always state the order and the availability domain.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#the-answer-1",
+    "href": "classes/class-07/slides.html#the-answer-1",
+    "title": "Habitat selection on the move",
+    "section": "The answer",
+    "text": "The answer\n\nRSF coefficients are on the log scale, so the effect is multiplicative: \\(e^{0.69} \\approx 2\\)1. A one-standard-deviation (SD) increase in NDVI doubles the relative probability of use, holding the other covariates fixed. Absolute probabilities are not available: the intercept depends on how many available points you happened to draw.\n\n\\(e^{0.69}\\): 2.718 raised to the power 0.69. \\(\\approx\\): “approximately equal to”.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#the-answer-2",
+    "href": "classes/class-07/slides.html#the-answer-2",
+    "title": "Habitat selection on the move",
+    "section": "The answer",
+    "text": "The answer\n\nThe stratum is the design: each observed step is compared only with controls from the same place and time. Whatever is constant within it (hour, season, the animal itself) is controlled for automatically. Having several animals is a separate issue: fit one model per animal, or a mixed model (Muff et al. 2020).",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#the-answer-3",
+    "href": "classes/class-07/slides.html#the-answer-3",
+    "title": "Habitat selection on the move",
+    "section": "The answer",
+    "text": "The answer\n\nAn interaction with sl_ changes the movement kernel, and _start is the habitat where the step begins: from forest, steps are longer. The animal is probably crossing the forest rather than using it. It can still select forest (forest_end &gt; 0): where it goes and how it moves are separate questions.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
+    ]
+  },
+  {
+    "objectID": "classes/class-07/slides.html#the-answer-4",
+    "href": "classes/class-07/slides.html#the-answer-4",
+    "title": "Habitat selection on the move",
+    "section": "The answer",
+    "text": "The answer\n\nControl steps describe what was available, which you can sample as finely as you like. They are not extra observations of the animal’s choices. Your real sample size is the number of steps and, for conclusions about a population, the number of animals.",
+    "crumbs": [
+      "Home",
+      "Sessions",
+      "7 · Habitat selection",
+      "Slides — RSF and SSF"
     ]
   }
 ]
